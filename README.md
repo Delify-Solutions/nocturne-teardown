@@ -111,6 +111,7 @@ data/         harvested tables: enum order, engine constants, UI strings
 | 13 | [TAXONOMY](docs/13-FEATURE-TAXONOMY.md) | how the product names things |
 | 14 | [EXTRACTION](docs/14-EXTRACTION-STATUS.md) | which artifact yielded what |
 | 15 | [PROTOCOL NOTES](docs/15-PROTOCOL-NOTES.md) | what is proven vs. inferred |
+| 16 | [EMPIRICAL PROBE](docs/16-EMPIRICAL-PROBE.md) | sending our own frames to the live relay |
 
 ---
 
