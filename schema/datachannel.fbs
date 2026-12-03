@@ -1,0 +1,428 @@
+// Remio data-channel protocol — reconstructed schema
+//
+// Channel table decoded from remio::stream::kDataChannels in the macOS Host
+// binary (file offset 44787272, 12 entries x 16 bytes). See docs/04 §2.
+//
+//   id  label            ordered reliable
+//    0  input            no      no
+//    1  input-reliable   yes     yes
+//    2  keyboard         yes     yes
+//    3  cursor           no      no
+//    4  dock             yes     yes
+//    5  config           yes     yes
+//    6  clipboard        yes     yes
+//    7  gamepad          yes     yes
+//    8  filetransfer     yes     yes
+//    9  audio            (marker only; audio rides RTP)
+//   10  usb              yes     yes
+//   99  debug-logs       yes     yes
+//
+// All channels are pre-negotiated: both sides CreateDataChannel with the same
+// id and negotiated=true. There is no onDataChannel discovery path.
+
+namespace Remio.DataChannel;
+
+// ---------------------------------------------------------------- enums
+
+enum PointerEventType : ubyte {
+    NONE = 0,
+    Move, MoveRelative, ButtonDown, ButtonUp,
+    Scroll, Drag, Tap, Pinch, Touch, Gesture,
+}
+enum PointerButton : ubyte { Left = 0, Right, Middle, Back, Forward }
+enum ScrollPhase : ubyte { None_ = 0, Began, Changed, Ended, Momentum }
+enum TouchPhase : ubyte { None_ = 0, Began, Moved, Ended, Cancelled }
+enum GesturePhase : ubyte { None_ = 0, Began, Changed, Ended }
+
+enum KeyboardEventType : ubyte {
+    NONE = 0,
+    KeyDown, KeyUp, Character, SpecialKey, Shortcut,
+    ModifierChange, LockKeys, HardwareKeyboardStatus, TextFieldFocused,
+}
+
+enum ClipboardContentType : ubyte { NONE = 0, Text, Image, Files }
+enum ClipboardImageFormat : ubyte { Png = 0, Jpeg, Heic, Tiff }
+enum ClipboardStatus : ubyte { Ok = 0, Denied, TooLarge, FilesDoNotTravel, Dropped }
+
+enum FileTransferMessageType : ubyte {
+    NONE = 0,
+    Request, Response, Control, Chunk, Progress, Complete, Status,
+}
+enum FileTransferControlAction : ubyte { Pause = 0, Resume, Cancel }
+enum FileTransferStatus : ubyte { Ok = 0, Busy, NoSpace, Refused, Corrupt }
+
+enum DockMessageType : ubyte { NONE = 0, RequestApps, AppsResponse, RequestIcon, IconResponse, Launch, Quit, Fullscreen }
+enum GamepadEventType : ubyte {
+    NONE = 0,
+    Connected, Disconnected, StateUpdate, Motion, Touchpad,
+    Rumble, RumbleTriggers, SetLed, SetMotionState,
+    SlotConfig, SlotStatus, SlotFailure, Battery, InputAck, Liveness,
+}
+enum GamepadMotionType : ubyte { Accel = 0, Gyro }
+enum GamepadBatteryState : ubyte { Unknown = 0, Empty, Low, Medium, Full, Charging }
+enum GamepadType : ubyte { None_ = 0, Xbox360, DualShock4, DualSense, Generic }
+enum GamepadSlotState : ubyte { Free = 0, Assigned, Failed }
+
+enum UsbMessageType : ubyte {
+    NONE = 0,
+    HostHello, DeviceList, AttachRequest, AttachResult, Detach,
+    PullRequest, UrbSubmit, UrbComplete, UrbCancel,
+    HidReport, HidGetReport, HidGetReportReply,
+    SerialConfig, SerialData, SerialSignals,
+    PortControl, Lane, ExportBlocker,
+}
+enum UsbTransferType : ubyte { Control = 0, Isochronous, Bulk, Interrupt }
+enum UsbDeviceClass : ubyte { Unknown = 0, Hid, Mass, Cdc, Vendor, Audio, Video }
+enum UsbAttachState : ubyte { Idle = 0, Requested, Granted, Attached, Refused }
+enum UsbDetachReason : ubyte { Unknown = 0, Unplugged, Cancelled, Error }
+enum UsbSerialParity : ubyte { None_ = 0, Odd, Even, Mark, Space }
+
+enum DebugLogsMessageType : ubyte { NONE = 0, Batch, TailRequest, TailChunk }
+
+// ---------------------------------------------------------------- input
+
+table MoveEvent          { x: float; y: float; }
+table MoveRelativeEvent  { dx: float; dy: float; }
+table ButtonDownEvent    { button: PointerButton; }
+table ButtonUpEvent      { button: PointerButton; }
+table ScrollEvent        { dx: float; dy: float; phase: ScrollPhase; }
+table DragEvent          { x: float; y: float; button: PointerButton; }
+table TapEvent           { x: float; y: float; button: PointerButton; taps: ubyte; }
+table PinchEvent         { scale: float; rotation: float; }
+table TouchContact       { id: uint16; x: float; y: float; pressure: float; }
+table TouchFrameEvent    { contacts: [TouchContact]; phase: TouchPhase; }
+
+union PointerEventPayload {
+    MoveEvent, MoveRelativeEvent, ButtonDownEvent, ButtonUpEvent,
+    ScrollEvent, DragEvent, TapEvent, PinchEvent, TouchFrameEvent,
+}
+
+table PointerEventPacket {
+    type:    PointerEventType;
+    payload: PointerEventPayload;
+    // microsecond timestamp, host monotonic clock
+    ts_us:   int64;
+}
+
+// Events are batched: a fast trackpad emits hundreds per second and one SCTP
+// message per event would waste most of the channel.
+table PointerEventBatch { events: [PointerEventPacket]; }
+
+table KeyDownEvent      { key_code: uint32; modifiers: uint32; repeat: bool; }
+table KeyUpEvent        { key_code: uint32; modifiers: uint32; }
+table CharacterEvent    { text: string; }
+table SpecialKeyEvent   { key_code: uint32; }
+table ShortcutEvent     { key_code: uint32; modifiers: uint32; }
+table ModifierChangeEvent { flags: uint32; down: bool; }
+table LockKeysEvent     { caps: bool; num: bool; scroll: bool; }
+table HardwareKeyboardStatusEvent { attached: bool; layout: string; }
+table TextFieldFocusedEvent { focused: bool; x: int32; y: int32; w: int32; h: int32; }
+
+union KeyboardEventPayload {
+    KeyDownEvent, KeyUpEvent, CharacterEvent, SpecialKeyEvent,
+    ShortcutEvent, ModifierChangeEvent, LockKeysEvent,
+    HardwareKeyboardStatusEvent, TextFieldFocusedEvent,
+}
+
+table KeyboardEventPacket {
+    type:    KeyboardEventType;
+    payload: KeyboardEventPayload;
+    ts_us:   int64;
+}
+
+table KeyboardEventBatch { events: [KeyboardEventPacket]; }
+
+// ---------------------------------------------------------------- cursor
+
+table CursorImageMessage {
+    width:    uint16;
+    height:   uint16;
+    hotspot_x: uint16;
+    hotspot_y: uint16;
+    // BGRA, same layout as the host's NSCursor bitmap
+    pixels:   [ubyte];
+}
+
+// ---------------------------------------------------------------- clipboard
+
+table ClipboardFileEntry { name: string; size: int64; }
+table ClipboardMessage {
+    content_type: ClipboardContentType;
+    text:         string;
+    image_format: ClipboardImageFormat;
+    image:        [ubyte];
+    files:        [ClipboardFileEntry];
+    status:       ClipboardStatus;
+}
+
+// ---------------------------------------------------------------- files
+
+table FileTransferRequest  { name: string; size: int64; checksum: [ubyte]; }
+table FileTransferResponse { accepted: bool; reason: string; }
+table FileTransferControl  { action: FileTransferControlAction; }
+table FileChunk            { offset: int64; data: [ubyte]; }
+table FileTransferProgress { transferred: int64; total: int64; }
+table FileTransferComplete { checksum: [ubyte]; ok: bool; }
+
+union FileTransferPayload {
+    FileTransferRequest, FileTransferResponse, FileTransferControl,
+    FileChunk, FileTransferProgress, FileTransferComplete,
+}
+
+table FileTransferMessage {
+    type:    FileTransferMessageType;
+    payload: FileTransferPayload;
+    status:  FileTransferStatus;
+}
+
+// ---------------------------------------------------------------- dock
+
+table DockApp {
+    bundle_id: string;
+    name:      string;
+    pid:       uint32;
+    running:   bool;
+}
+table DockAppsResponseMessage { apps: [DockApp]; }
+table RequestDockAppsMessage  { }
+table RequestAppIconMessage   { bundle_id: string; }
+table AppIconResponseMessage  { bundle_id: string; png: [ubyte]; }
+table LaunchAppMessage        { bundle_id: string; }
+table QuitAppMessage          { bundle_id: string; }
+table SwitchToFullscreenMessage { on: bool; }
+
+union DockMessagePayload {
+    RequestDockAppsMessage, DockAppsResponseMessage,
+    RequestAppIconMessage, AppIconResponseMessage,
+    LaunchAppMessage, QuitAppMessage, SwitchToFullscreenMessage,
+}
+
+table DockMessage {
+    type:    DockMessageType;
+    payload: DockMessagePayload;
+}
+
+// ---------------------------------------------------------------- gamepad
+
+table GamepadConnectedEvent    { slot: uint8; type: GamepadType; name: string; }
+table GamepadDisconnectedEvent { slot: uint8; }
+table GamepadStateUpdate {
+    slot:     uint8;
+    axes:     [float];
+    buttons:  [bool];
+    triggers: [float];
+}
+table GamepadMotionEvent { slot: uint8; type: GamepadMotionType; x: float; y: float; z: float; }
+table GamepadTouchpadEvent { slot: uint8; contact_id: uint8; x: float; y: float; down: bool; }
+table GamepadRumbleEvent { slot: uint8; low: uint16; high: uint16; }
+table GamepadRumbleTriggersEvent { slot: uint8; left: uint16; right: uint16; }
+table GamepadSetLedEvent { slot: uint8; r: uint8; g: uint8; b: uint8; }
+table GamepadSetMotionStateEvent { slot: uint8; enabled: bool; }
+table GamepadSlotConfigEvent { slot: uint8; type: GamepadType; }
+table GamepadSlotStatusEvent { slot: uint8; state: GamepadSlotState; }
+table GamepadSlotFailure     { slot: uint8; reason: string; }
+table GamepadBatteryEvent    { slot: uint8; state: GamepadBatteryState; level: uint8; }
+table GamepadInputAckEvent   { slot: uint8; seq: uint32; }
+table GamepadLivenessEvent   { slot: uint8; ts_us: int64; }
+
+union GamepadEventPayload {
+    GamepadConnectedEvent, GamepadDisconnectedEvent, GamepadStateUpdate,
+    GamepadMotionEvent, GamepadTouchpadEvent, GamepadRumbleEvent,
+    GamepadRumbleTriggersEvent, GamepadSetLedEvent, GamepadSetMotionStateEvent,
+    GamepadSlotConfigEvent, GamepadSlotStatusEvent, GamepadSlotFailure,
+    GamepadBatteryEvent, GamepadInputAckEvent, GamepadLivenessEvent,
+}
+
+table GamepadEventPacket {
+    type:    GamepadEventType;
+    payload: GamepadEventPayload;
+}
+
+table GamepadEventBatch { events: [GamepadEventPacket]; }
+
+// ---------------------------------------------------------------- terminal
+
+table PtyStart  { shell: string; cols: uint16; rows: uint16; }
+table PtyInput  { data: [ubyte]; }
+table PtyOutput { data: [ubyte]; }
+table PtyResize { cols: uint16; rows: uint16; }
+table PtyExit   { code: int32; }
+
+union TerminalMessagePayload { PtyStart, PtyInput, PtyOutput, PtyResize, PtyExit }
+
+table TerminalMessage { payload: TerminalMessagePayload; }
+
+// ---------------------------------------------------------------- usb
+
+table UsbDeviceInfo {
+    bus:      uint8;
+    address:  uint8;
+    vid:      uint16;
+    pid:      uint16;
+    dev_class: UsbDeviceClass;
+    name:      string;
+    serial:    string;
+}
+table UsbHostHello      { version: uint16; }
+table UsbDeviceList     { devices: [UsbDeviceInfo]; }
+table UsbAttachRequest  { vid: uint16; pid: uint16; }
+table UsbAttachResult   { state: UsbAttachState; reason: string; }
+table UsbDetach         { reason: UsbDetachReason; }
+table UsbPullRequest    { endpoint: uint8; length: uint32; }
+table UsbUrbSubmit      { endpoint: uint8; transfer: UsbTransferType; data: [ubyte]; }
+table UsbUrbComplete    { endpoint: uint8; status: int32; data: [ubyte]; }
+table UsbUrbCancel      { urb_id: uint32; }
+table UsbHidReport      { report_id: uint8; data: [ubyte]; }
+table UsbHidGetReport         { report_id: uint8; }
+table UsbHidGetReportReply    { report_id: uint8; data: [ubyte]; }
+table UsbSerialConfig   { baud: uint32; parity: UsbSerialParity; databits: uint8; stopbits: uint8; }
+table UsbSerialData     { data: [ubyte]; }
+table UsbSerialSignals  { rts: bool; cts: bool; dtr: bool; dsr: bool; }
+table UsbPortControl    { port: uint8; reset: bool; }
+table UsbLane           { lane: uint8; }
+table UsbExportBlocker  { device_class_mask: uint32; }
+
+union UsbMessagePayload {
+    UsbHostHello, UsbDeviceList, UsbAttachRequest, UsbAttachResult, UsbDetach,
+    UsbPullRequest, UsbUrbSubmit, UsbUrbComplete, UsbUrbCancel,
+    UsbHidReport, UsbHidGetReport, UsbHidGetReportReply,
+    UsbSerialConfig, UsbSerialData, UsbSerialSignals,
+    UsbPortControl, UsbLane, UsbExportBlocker,
+}
+
+table UsbMessage { type: UsbMessageType; payload: UsbMessagePayload; }
+
+// ---------------------------------------------------------------- debug
+
+table DebugLogEntry {
+    ts_us:  int64;
+    level:  uint8;
+    tag:    string;
+    text:   string;
+}
+table DebugLogBatchMessage   { entries: [DebugLogEntry]; }
+table DebugLogTailRequest    { max_lines: uint32; }
+table DebugLogTailChunk      { lines: [string]; done: bool; }
+
+// ---------------------------------------------------------------- config
+
+// The config channel carries the Remio_Config_* family (103 types).
+// It is a separate namespace because it shares no tables with the rest.
+
+namespace Remio.DataChannel.Config;
+
+enum StreamingMode : ubyte { Balanced = 0, Latency, Quality }
+enum QualityPreset : ubyte { Low = 0, Balanced, High, Best }
+enum DegradationPreference : ubyte { MaintainFramerate = 0, Balanced, MaintainResolution }
+enum VideoCodec : ubyte { H264 = 0, H265, AV1 }
+enum PixelFormat : ubyte { I420 = 0, NV12, BGRA, P010 }
+enum VideoColorRange : ubyte { Limited = 0, Full }
+enum VideoColorspace : ubyte { BT709 = 0, BT2020, SRGB }
+enum ResolutionPreset : ubyte { Native = 0, P1080, P1440, P4K, P6K, Custom }
+enum CaptureStatusState : ubyte { Idle = 0, Capturing, Recovering, Failed }
+enum DisplayKind : ubyte { Physical = 0, Virtual, Tile }
+enum AudioCodec : ubyte { Opus = 0, OpusMultichannel }
+enum AudioSampleRate : ubyte { Hz48000 = 0, Hz44100 }
+enum SessionAuthority : ubyte { Owner = 0, Account, Guest }
+enum ThermalPressure : ubyte { Nominal = 0, Fair, Serious, Critical }
+enum EndProcessMode : ubyte { Graceful = 0, Force }
+
+table IntRange   { min: int32; max: int32; }
+table FloatRange { min: float; max: float; }
+table ConfigConstraints { ints: [IntRange]; floats: [FloatRange]; }
+
+table ConfigQuery    { keys: [string]; }
+table ConfigRequest  { keys: [string]; }
+table ConfigResponse { json: string; }
+table ConfigSync     { json: string; }
+table LiveParams     { bitrate_kbps: uint32; fps: uint16; codec: VideoCodec; }
+table SessionParams  { mode: StreamingMode; preset: QualityPreset; degradation: DegradationPreference; }
+table SessionReady   { }
+table StreamingConfig { mode: StreamingMode; }
+
+table DisplayInfo {
+    display_id: uint32;
+    kind:       DisplayKind;
+    width:      uint16;
+    height:     uint16;
+    scale:      float;
+    name:       string;
+}
+table DisplayTile     { tile_id: uint32; x: uint16; y: uint16; w: uint16; h: uint16; display_id: uint32; }
+table DisplayThumbnail { display_id: uint32; png: [ubyte]; }
+table DisplayThumbnailsSubscribe { on: bool; }
+table DisplayMainRequest { display_id: uint32; }
+table DisplayPlacement   { display_id: uint32; x: int16; y: int16; }
+table DisplayResolutionPolicy { preset: ResolutionPreset; width: uint16; height: uint16; }
+table DisplayAspect      { ratio: float; }
+table DisplayWorkspaceCapabilities { can_add: bool; max: uint8; }
+
+table VirtualDisplayCreateRequest { width: uint16; height: uint16; scale: float; name: string; }
+table VirtualDisplayUpdateRequest { display_id: uint32; width: uint16; height: uint16; }
+table VirtualDisplayRemoveRequest { display_id: uint32; }
+table VirtualDisplayIssue { display_id: uint32; reason: string; }
+
+table AudioParams    { codec: AudioCodec; channels: uint8; sample_rate: AudioSampleRate; bitrate: uint16; }
+table AudioChannels  { channels: uint8; }
+table AudioOutputInfo { device_id: string; name: string; }
+table CaptureParams  { captures_audio: bool; shows_cursor: bool; }
+table CaptureStatus  { state: CaptureStatusState; reason: string; }
+
+table HostCapabilities { features: uint32; }
+table HostHealthFacts  { thermal: ThermalPressure; battery_pct: int8; }
+table HostHealthReport { facts: HostHealthFacts; }
+table HostHealthWatch  { on: bool; }
+table HostStatsReport  { json: string; }
+table HostStatsSubscribe { on: bool; }
+table HostDisk         { free_bytes: int64; }
+table HostLockStatus   { locked: bool; can_unlock: bool; }
+table HostInputStatus  { blocked: bool; reason: string; }
+
+table LockHostRequest    { }
+table RestartHostRequest { }
+table RestartHostResult  { ok: bool; reason: string; }
+table EndProcessRequest  { pid: uint32; mode: EndProcessMode; }
+table EndProcessResult   { ok: bool; }
+table ProcessEntry       { pid: uint32; name: string; cpu: float; memory: uint64; }
+table ProcessSort        { field: string; descending: bool; }
+table RunScriptRequest   { script: string; }
+table RunScriptResult    { exit_code: int32; stdout: string; }
+
+table NetworkParams      { direct_only: bool; relay_only: bool; }
+table NetworkPriority    { priority: uint8; }
+table LanTrust           { trusted: bool; fingerprint: string; }
+table FixedPortStatus    { port: uint16; bound: bool; }
+table WakeReadiness      { ready: bool; }
+
+table FollowScreenSubscribe  { on: bool; }
+table FollowScreenReport     { display_id: uint32; }
+table ForegroundAppSubscribe { on: bool; }
+table ForegroundAppChanged   { bundle_id: string; name: string; }
+table PointerGrabSubscribe   { on: bool; }
+table PointerGrabReport      { grabbed: bool; }
+table PointerPositionSubscribe { on: bool; }
+table PointerPositionReport  { x: int32; y: int32; }
+
+table SessionParticipant {
+    peer_id:     string;
+    role:        ubyte;
+    permissions: uint32;
+}
+table ParticipantList        { participants: [SessionParticipant]; }
+table ParticipantNotice      { peer_id: string; kind: string; }
+table ParticipantPermissionBits { bits: uint32; }
+table ParticipantPermissionRequest { peer_id: string; bits: uint32; }
+table ParticipantPointer     { peer_id: string; x: int32; y: int32; }
+table ParticipantControlAction { peer_id: string; action: string; }
+table ParticipantControlRequest { peer_id: string; }
+table SessionDoorRequest     { peer_id: string; intent: ubyte; }
+
+table RemoteDeviceState   { device_id: string; online: bool; }
+table RemoteDeviceShowMe  { device_id: string; }
+table RemoteDevicesStatus { devices: [RemoteDeviceState]; }
+table UsbCableStatus      { attached: bool; }
+table UsbImportPolicy     { allow: bool; }
+table UsbImportState      { importing: bool; }
+table StreamingModeChanged { mode: StreamingMode; }
+table OpenDisplaySettings { }
+

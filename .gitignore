@@ -1,0 +1,27 @@
+# extracted binaries and app bundles (large, reproducible from the installers)
+*.app/
+*.appex/
+*.framework/
+*.pkg
+*.deb
+*.rpm
+*.AppImage
+*.exe
+*.apk
+*.xapk
+*.dylib
+*.so
+*.dll
+
+# build output
+out/
+build/
+*.o
+*.a
+
+# editor / OS
+.DS_Store
+__pycache__/
+*.pyc
+.vscode/
+.idea/

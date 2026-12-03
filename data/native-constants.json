@@ -1,0 +1,42 @@
+{
+  "_note": "Engine tuning constants decoded from com.remio.stream.Native accessors in libremiostream.so (Android client 4.0.1, arm64-v8a). Each accessor is a thunk to a `mov w0, #imm; ret` stub. Decoded by tools/decode_native_tunables.py — no runtime needed.",
+  "source": {
+    "artifact": "Remio-Client-4.0.1-android-arm64.xapk / lib/arm64-v8a/libremiostream.so",
+    "sha256": "5c02bec624fd286bdb10565d4024ca15fcfb66c11fb8e2eb8d398e78ec897899",
+    "accessors_total": 164,
+    "zero_arg": 51,
+    "resolved_immediates": 30
+  },
+  "constants": {
+    "answerGuardMs": 5000,
+    "defaultEncodePixelCeiling": 52768,
+    "defaultFps": 60,
+    "hostLatencyStaleAfterMs": 3000,
+    "hostMaxFps": 240,
+    "iceCandidatePoolSize": 1,
+    "iceDisconnectedGraceMs": 5000,
+    "icePathDebounceTicks": 3,
+    "icePathSettleSeconds": 15,
+    "keyframeRetryRungs": 3,
+    "lanMaxKbps": 60000,
+    "leaveOnResumeWindowMs": 8000,
+    "maxFps": 120,
+    "maxPreMediaAttempts": 3,
+    "minFps": 15,
+    "p2pFloorCapKbps": 15000,
+    "powerWakeWaitMs": 54464,
+    "proberEvaluationDelayTicks": 3,
+    "proberMaxIntervalTicks": 60,
+    "proberMinIntervalTicks": 5,
+    "sdpDefaultOpusFrameMs": 10,
+    "senderNetworkPriority": 3,
+    "stallTier1AfterS": 3,
+    "stallTier2AfterS": 7,
+    "viewSessionAfterSessionMs": 6000,
+    "viewSessionLingerMs": 20000,
+    "viewSessionMaxTiles": 6,
+    "viewSessionRetryAfterMs": 37856,
+    "wanMaxKbps": 15000,
+    "wanMinKbps": 300
+  }
+}

@@ -1,0 +1,333 @@
+// Remio signaling protocol — reconstructed schema
+//
+// Recovered from:
+//   * 74 Remio_Signaling_* type names in the macOS Host 4.0.1 binary name pool
+//     (file offsets 36526176..36529152, declaration order preserved — see docs/10)
+//   * struct field names in __const (SessionSlotDecl, PresenceEntry, TurnServer)
+//   * JNI method signatures in libremiostream.so (docs/06)
+//
+// Field *order* is inferred, not confirmed: sorted blocks come from the
+// declaration order of the FlatBuffers tables, which flatc emits verbatim.
+// Treat offsets as hypotheses to verify against a captured frame.
+//
+// Verify:  flatc --cpp --go --kotlin --swift signaling.fbs
+
+namespace Remio.Signaling;
+
+// ---------------------------------------------------------------- enums
+
+enum MessageType : ubyte {
+    NONE = 0,
+    Ping = 1,
+    Pong,
+    Error,
+    CreateRoom,
+    RoomCreated,
+    JoinRoom,
+    RoomJoined,
+    PeerJoined,
+    LeaveRoom,
+    PeerLeft,
+    Offer,
+    Answer,
+    IceCandidate,
+    Heartbeat,
+    PresenceSubscribe,
+    PresenceUnsubscribe,
+    PresenceBatch,
+    PresenceUpdate,
+    PairValidate,
+    PairConfirm,
+    TurnCredentialsRequest,
+    TurnCredentialsResponse,
+    ConnectionRejected,
+    Hello,
+    Welcome,
+    Ack,
+    Status,
+    ActiveChanged,
+    PeerSocketLost,
+    TokenRefresh,
+    LeaseRenew,
+    PairRevoke,
+    DeviceKeyRotate,
+    IceRestartRequest,
+    SessionReport,
+    PowerCommand,
+    PowerResult,
+    WakeRelay,
+    WakeRelayResult,
+    PairWithdraw,
+    PairWithdrawResult,
+    HostHealthRelay,
+    GuestInvite,
+    GuestRedeem,
+    GuestStatus,
+}
+
+enum PeerRole : ubyte { Unknown = 0, Host, Client, Guest }
+enum PresenceStatus : ubyte { Offline = 0, Online, Busy, Sleeping }
+enum SlotState : ubyte { Free = 0, Offered, Taken, Held, Released }
+enum JoinIntent : ubyte { Connect = 0, ViewOnly, TakeOver, Guest }
+enum AckState : ubyte { None_ = 0, Pending, Applied, Rejected }
+enum HostLeftReason : ubyte { Unspecified = 0, Quit, ShutDown, SharingOff, Replaced, Idle, Blocked }
+enum ErrorCode : ushort {
+    None_ = 0,
+    VersionBlocked,
+    AuthRejected,
+    RoomNotFound,
+    RoomFull,
+    RateLimited,
+    Malformed,
+    Unauthorized,
+    Internal,
+}
+enum PowerAction : ubyte { Sleep = 0, Wake, Lock, Restart, ShutDown, LogOut }
+enum PowerOutcome : ubyte { Unknown = 0, Applied, Refused, TimedOut }
+enum ReadinessLevel : ubyte { NotReady = 0, Warming, Ready }
+enum ReadinessReason : ubyte { None_ = 0, NoPermission, NoNetwork, CaptureBlocked, Updating }
+enum SecondDisplayState : ubyte { Unsupported = 0, Available, Held, Active }
+enum PairWithdrawOutcome : ubyte { Unknown = 0, Withdrawn, AlreadyPaired, TooLate }
+enum GuestOutcome : ubyte { Unknown = 0, Waiting, Admitted, Refused, Revoked }
+enum ControlScreen : ubyte { None_ = 0, Main, Second, All }
+
+// Bit flags, carried as uint32 in the wire struct.
+enum PowerActionBits : uint32 (bit_flags) {
+    Sleep = 0, Wake, Lock, Restart, ShutDown, LogOut,
+}
+enum GuestPermissionBits : uint32 (bit_flags) {
+    View = 0, Control, Gamepad, Clipboard, Files,
+}
+
+// ProtocolCaps is sent as double[] by the JNI layer (configDefaults(int)[D]).
+// Indices 12..18 are capability bits (docs/02 §3).
+table ProtocolCaps {
+    hello:            bool;   // bit 12
+    acks:             bool;   // bit 13
+    deflate:          bool;   // bit 14
+    ice_restart:      bool;   // bit 15
+    pending_session:  bool;   // bit 16
+    multi_active:     bool;   // bit 17
+    rejection_codes:  bool;   // bit 18
+}
+
+// ---------------------------------------------------------------- structs
+
+table TurnServer {
+    url:        string;
+    username:   string;
+    credential: string;
+}
+
+table SessionDescription {
+    type: string;   // "offer" | "answer"
+    sdp:  string;
+}
+
+table IceCandidate {
+    candidate:     string;
+    sdp_mid:       string;
+    sdp_mline_idx: int32;
+}
+
+table PeerInfo {
+    peer_id:      string;
+    device_id:    string;
+    display_name: string;
+    role:         PeerRole;
+    caps:         ProtocolCaps;
+}
+
+table PeerCapabilities {
+    codecs:    [ubyte];
+    features:  uint32;
+    max_width: uint16;
+    max_height: uint16;
+    max_fps:   uint16;
+}
+
+table HostDisplayInfo {
+    display_id: uint32;
+    width:      uint16;
+    height:     uint16;
+    scale:      float;
+    kind:       ubyte;   // physical | virtual | tile
+}
+
+// Presence and slot declarations are signed by the relay: the client does not
+// trust a peer-relayed presence entry, only the relay's signature (docs/02 §7).
+table PresenceEntry {
+    device_id: string;
+    status:    PresenceStatus;
+    signature: [ubyte];
+    nonce:     [ubyte];
+    // expiry is a unix-seconds stamp; flatbuffers has no date type
+    expiry:    int64;
+}
+
+table SessionSlotDecl {
+    slot:      uint16;
+    peer_id:   string;
+    signature: [ubyte];
+    nonce:     [ubyte];
+    expiry:    int64;
+}
+
+// ---------------------------------------------------------------- messages
+
+table HelloMessage {
+    protocol_version: uint16;
+    device_id:        string;
+    device_key:       [ubyte];
+    caps:             ProtocolCaps;
+    platform:         ubyte;
+    app_version:      string;
+}
+
+table WelcomeMessage {
+    relay_version: string;
+    relay_uid:     string;
+    room_id:       string;
+    caps:          ProtocolCaps;
+    // relay's TURN servers, so the client can pre-warm before ICE
+    turn_servers:  [TurnServer];
+}
+
+table CreateRoomMessage { device_id: string; display_name: string; }
+table RoomCreatedMessage { room_id: string; slots: [SessionSlotDecl]; }
+table JoinRoomMessage    { room_id: string; intent: JoinIntent; peer: PeerInfo; }
+table RoomJoinedMessage  { room_id: string; slot: uint16; peers: [PeerInfo]; }
+table PeerJoinedMessage  { peer: PeerInfo; slot: uint16; }
+table LeaveRoomMessage   { room_id: string; }
+table PeerLeftMessage    { peer_id: string; reason: HostLeftReason; }
+
+table OfferMessage  { peer_id: string; sdp: SessionDescription; negotiation_id: uint64; }
+table AnswerMessage { peer_id: string; sdp: SessionDescription; negotiation_id: uint64; }
+
+table IceCandidateMessage { peer_id: string; candidate: IceCandidate; generation: uint16; }
+table IceRestartRequestMessage { peer_id: string; negotiation_id: uint64; }
+
+table HeartbeatMessage { seq: uint32; }
+table PingMessage { msg_id: string; }
+table PongMessage { msg_id: string; }
+
+table PresenceSubscribeMessage   { device_ids: [string]; }
+table PresenceUnsubscribeMessage { device_ids: [string]; all: bool; }
+table PresenceBatchMessage       { entries: [PresenceEntry]; }
+table PresenceUpdateMessage      { entry: PresenceEntry; }
+
+table PairValidateMessage { device_id: string; pin: string; device_key: [ubyte]; }
+table PairConfirmMessage  { peer_id: string; accepted: bool; reason: string; }
+table PairRevokeMessage   { peer_id: string; }
+table PairWithdrawMessage { peer_id: string; }
+table PairWithdrawResultMessage { peer_id: string; outcome: PairWithdrawOutcome; }
+
+table GuestInviteMessage { code: string; permissions: uint32; ttl_seconds: uint32; }
+table GuestRedeemMessage { code: string; peer: PeerInfo; }
+table GuestStatusMessage { peer_id: string; outcome: GuestOutcome; }
+
+table TurnCredentialsRequestMessage  { room_id: string; }
+table TurnCredentialsResponseMessage { servers: [TurnServer]; ttl_seconds: uint32; }
+
+table ConnectionRejectedMessage { peer_id: string; code: ErrorCode; reason: string; detail: string; }
+table TakenOverMessage          { peer_id: string; by_peer_id: string; }
+
+table AckMessage     { msg_id: string; state: AckState; }
+table StatusMessage  { level: ReadinessLevel; reason: ReadinessReason; }
+table ActiveChangedMessage { peer_id: string; active: bool; }
+
+table PeerSocketLostMessage { peer_id: string; socket_gen: uint64; }
+table TokenRefreshMessage   { token: string; expires_at: int64; }
+table LeaseRenewMessage     { lease_id: string; ttl_ms: uint32; }
+table DeviceKeyRotateMessage { device_id: string; new_key: [ubyte]; signature: [ubyte]; }
+
+table PowerCommandMessage { peer_id: string; action: PowerAction; }
+table PowerResultMessage  { peer_id: string; outcome: PowerOutcome; }
+table WakeRelayMessage    { device_id: string; nonce: [ubyte]; }
+table WakeRelayResultMessage { device_id: string; reachable: bool; }
+
+table HostHealthRelayMessage { device_id: string; health: [ubyte]; }
+
+// SessionReport field order recovered from a Swift field descriptor
+// (docs/10 §4): SS9sessionId_SS9endReasonSi15durationSeconds…
+table SessionReportMessage {
+    session_id:       string;
+    end_reason:       string;
+    duration_seconds: int32;
+    avg_fps:          double;
+    encode_ms:        double;
+    bitrate_kbps:     int32;
+    rtt:              int32;
+    stall_count:      int32;
+    connection_type:  string;
+    display_restored: bool;
+    packets_sent:     int32;
+    pli:              int32;
+    peer_reports:     int32;
+    codec:            string;
+    why:              string;
+    tag:              string;
+    fail:             string;
+    capture_fail:     string;
+    port_map:         string;
+}
+
+table ErrorMessage { code: ErrorCode; message: string; }
+
+// ---------------------------------------------------------------- union
+
+union MessagePayload {
+    PingMessage,
+    PongMessage,
+    ErrorMessage,
+    CreateRoomMessage,
+    RoomCreatedMessage,
+    JoinRoomMessage,
+    RoomJoinedMessage,
+    PeerJoinedMessage,
+    LeaveRoomMessage,
+    PeerLeftMessage,
+    OfferMessage,
+    AnswerMessage,
+    IceCandidateMessage,
+    HeartbeatMessage,
+    PresenceSubscribeMessage,
+    PresenceUnsubscribeMessage,
+    PresenceBatchMessage,
+    PresenceUpdateMessage,
+    PairValidateMessage,
+    PairConfirmMessage,
+    TurnCredentialsRequestMessage,
+    TurnCredentialsResponseMessage,
+    ConnectionRejectedMessage,
+    HelloMessage,
+    WelcomeMessage,
+    AckMessage,
+    StatusMessage,
+    ActiveChangedMessage,
+    PeerSocketLostMessage,
+    TokenRefreshMessage,
+    LeaseRenewMessage,
+    PairRevokeMessage,
+    DeviceKeyRotateMessage,
+    IceRestartRequestMessage,
+    SessionReportMessage,
+    PowerCommandMessage,
+    PowerResultMessage,
+    WakeRelayMessage,
+    WakeRelayResultMessage,
+    PairWithdrawMessage,
+    PairWithdrawResultMessage,
+    HostHealthRelayMessage,
+    GuestInviteMessage,
+    GuestRedeemMessage,
+    GuestStatusMessage,
+}
+
+// One WebSocket binary frame == one of these.
+table SignalingMessage {
+    msg_id:  string;
+    payload: MessagePayload;
+}
+
+root_type SignalingMessage;

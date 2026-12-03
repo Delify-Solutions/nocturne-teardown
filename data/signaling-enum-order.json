@@ -1,0 +1,32 @@
+{
+  "_note": "Message types in FlatBuffers declaration order, recovered from the name pool in the macOS Host 4.0.1 binary. FlatBuffers emits union member indices in .fbs declaration order, so this ordering is the wire discriminant sequence (offset by the NONE slot that unions always reserve).",
+  "source": {
+    "artifact": "Remio-Host-4.0.1-mac.pkg / Remio Host.app/Contents/MacOS/Remio Host",
+    "region": "file offsets 36527120..36529152",
+    "strings": 46
+  },
+  "union_order": [
+    "PingMessage", "PongMessage", "ErrorMessage", "CreateRoomMessage",
+    "RoomCreatedMessage", "JoinRoomMessage", "RoomJoinedMessage",
+    "PeerJoinedMessage", "LeaveRoomMessage", "PeerLeftMessage",
+    "OfferMessage", "AnswerMessage", "IceCandidateMessage",
+    "HeartbeatMessage", "PresenceSubscribeMessage", "PresenceUnsubscribeMessage",
+    "PresenceBatchMessage", "PresenceUpdateMessage", "PairValidateMessage",
+    "PairConfirmMessage", "TurnCredentialsRequestMessage",
+    "TurnCredentialsResponseMessage", "ConnectionRejectedMessage",
+    "HelloMessage", "WelcomeMessage", "AckMessage", "StatusMessage",
+    "ActiveChangedMessage", "PeerSocketLostMessage", "TokenRefreshMessage",
+    "LeaseRenewMessage", "PairRevokeMessage", "DeviceKeyRotateMessage",
+    "IceRestartRequestMessage", "SessionReportMessage", "PowerCommandMessage",
+    "PowerResultMessage", "WakeRelayMessage", "WakeRelayResultMessage",
+    "PairWithdrawMessage", "PairWithdrawResultMessage",
+    "HostHealthRelayMessage", "GuestInviteMessage", "GuestRedeemMessage",
+    "GuestStatusMessage"
+  ],
+  "derived": {
+    "union_members": 45,
+    "discriminant_for_Hello": 24,
+    "discriminant_for_Welcome": 25,
+    "note": "Discriminants assume NONE=0 and the enumerated order as declared. Verify against a captured frame before trusting the offset."
+  }
+}

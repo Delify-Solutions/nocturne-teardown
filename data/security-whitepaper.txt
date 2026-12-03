@@ -1,0 +1,564 @@
+Security Whitepaper - Remio Remote Desktop
+Remio
+Features
+Second display
+Pricing
+Compare
+Security
+Guides
+Blog
+EN
+English
+Tiếng Việt
+Deutsch
+Français
+Português (Brasil)
+日本語
+简体中文
+हिन्दी
+Español
+Italiano
+繁體中文
+Bahasa Indonesia
+Nederlands
+한국어
+Русский
+Türkçe
+ไทย
+العربية
+Get the app
+Remio
+›
+Security
+›
+Security whitepaper
+✦
+Security whitepaper · v1.1
+Remio security whitepaper: architecture, encryption and pairing
+The cryptographic protocols, zero-knowledge design, and peer-to-peer transport that make session content structurally inaccessible to anyone but the paired devices. No marketing - this is how the product ships.
+Last updated 2026-07-17
+·
+~15 min read
+·
+Version 1.1
+← Back to security
+Save as PDF
+§01 · Executive summary
+Remio is a remote desktop application built on a
+zero-knowledge, peer-to-peer architecture
+. Screen content, input data, and audio streams are end-to-end encrypted between devices using industry-standard DTLS-SRTP - the same security model every WebRTC-based product relies on. Unlike centralized solutions, Remio's signaling server only facilitates initial connection establishment - it never sees, processes, or stores session data.
+There are no accounts required, no passwords to breach, no central database of credentials. Device pairing uses a QR code or a Device ID and PIN read off the host's own screen, and all session keys are ephemeral with Perfect Forward Secrecy: even if a key is compromised, past and future sessions remain cryptographically secure. This architecture eliminates entire categories of attacks that have plagued competitors - because there is simply nothing to steal.
+Key takeaway
+Remio cannot access your data - not because of policy, but because of math. The architecture makes it structurally impossible for anyone other than the paired devices to decrypt session content.
+§02 · Threat model
+Remio's security architecture is designed against a set of threat scenarios relevant to remote desktop usage in both enterprise and personal contexts. We are explicit about what we protect against, and where the trust boundaries lie.
+Threats we protect against
+Eavesdropping.
+All media (video, audio) and data channels (input, keyboard, cursor) are encrypted with SRTP and DTLS respectively. A network observer sees only encrypted packets with no ability to reconstruct session content.
+Man-in-the-middle (MITM).
+DTLS handshake with certificate fingerprint verification prevents interception. The signaling channel uses TLS 1.3 with Perfect Forward Secrecy.
+Server compromise.
+Even if our signaling server is fully compromised, attackers gain access only to connection metadata (IP addresses, timestamps). Session content is never transmitted through, or stored on, our servers.
+Unauthorized access.
+Pairing requires scanning the host's QR code, typing the Device ID and PIN it shows, or signing in to the same Remio account on both. No remote-accessible credential database exists to attack.
+Credential theft.
+No passwords, no accounts, no central credential store. Device trust is established through PIN pairing; session tokens (JWT) are short-lived and device-bound.
+Session replay.
+SRTP's built-in replay protection and DTLS sequence numbers prevent captured packets from being replayed.
+Supply chain attacks.
+All Remio binaries are code-signed. macOS builds are notarized by Apple. iOS builds are distributed exclusively through the App Store.
+Trust boundaries
+Our threat model explicitly defines three trust boundaries:
+Device boundary.
+Each device is trusted only after PIN verification. OS-level protections (sandboxing and each system's protected storage, such as the Keychain) protect on-device data.
+Network boundary.
+All data in transit is encrypted. We assume the network is hostile.
+Server boundary.
+Our own servers are treated as untrusted relays. They facilitate connections but cannot inspect content.
+§03 · Architecture overview
+Remio separates the
+signaling plane
+(connection setup) from the
+data plane
+(streaming). This separation is fundamental to our zero-knowledge design - the server that helps you connect never touches the data you exchange.
+Client
+iOS / macOS app
+Viewer device
+Signaling
+WebSocket server
+Relay only - no storage
+Host
+macOS host app
+Source device
+Figure 3.1 - P2P connection establishment. SDP offer/answer relayed via WSS; once established, the signaling server is no longer involved.
+Signaling
+TLS 1.3 + ECDHE
+WSS transport
+Media
+SRTP / AES-128
+Video + audio
+Data ch.
+DTLS 1.2+
+Input, keyboard, cursor, config
+Figure 3.2 - Data plane encryption layers. Three independent crypto pipes; compromise of one does not compromise the others.
+Signaling vs. data plane
+The signaling server's sole responsibility is to relay
+SDP offers/answers
+and
+ICE candidates
+between devices during connection setup. Once the P2P connection is established, the signaling server is no longer involved.
+The server cannot parse the relayed content - it is an encrypted binary blob that only the target device can interpret. The binary protocol adds an additional layer of structure that makes injection attacks more difficult compared to JSON-based signaling.
+§04 · Encryption layers
+Remio employs a multi-layered encryption strategy where each communication channel uses the cryptographic protocol best suited to its requirements.
+Layer
+Protocol
+Cipher / curve
+Covers
+Transport
+DTLS 1.3 (1.2 with older app versions)
+ECDHE, AES-128
+Input, keyboard, cursor, config, dock
+Media
+SRTP (RFC 3711)
+AES-128 counter mode + HMAC-SHA1 auth
+Video and audio streams
+Signaling
+TLS 1.3 (WSS)
+AES-GCM / ChaCha20-Poly1305
+SDP, ICE candidates, room join
+Key exchange
+ECDHE (PFS)
+ECDSA P-256 certificates
+All session keys, every session
+Perfect forward secrecy
+Every Remio session generates a unique set of ephemeral encryption keys through ECDHE key exchange.
+Compromising the current session key does
+not
+expose past sessions.
+Compromising the current session key does
+not
+expose future sessions.
+Each key pair exists only for the duration of a single session.
+Keys are never stored to disk - they exist only in memory.
+Cipher suites
+# Signaling - TLS 1.3 cipher suites (in order of preference)
+TLS_AES_256_GCM_SHA384
+TLS_CHACHA20_POLY1305_SHA256
+TLS_AES_128_GCM_SHA256
+# Media - SRTP protection profile (WebRTC industry default)
+SRTP_AES128_CM_SHA1_80   # AES-128 counter mode, HMAC-SHA1-80 auth
+# DTLS certificates
+Self-signed ECDSA (P-256), verified out-of-band via SDP fingerprints
+Key rotation
+Keys are rotated automatically at the following boundaries:
+Session start.
+A new DTLS handshake generates fresh keys for every connection.
+SRTP key derivation.
+Media keys are derived from the DTLS handshake and are unique per media track.
+Reconnection.
+If a session is interrupted and reconnected, a completely new key exchange occurs.
+§05 · Authentication and pairing
+Remio deliberately avoids traditional username/password authentication. Instead, we use a
+PIN-based device pairing model
+that eliminates the most common attack vectors in remote desktop software.
+PIN-based pairing
+When a client wants to connect to a host for the first time, the process works as follows:
+The
+host
+displays a short numeric PIN on its screen (or as a QR code).
+The
+client
+enters the PIN, which is sent via the signaling channel to the host.
+The host validates the PIN and confirms or rejects the pairing.
+On success, a
+device trust relationship
+is established.
+Subsequent connections from the same device do not require re-pairing.
+Why not passwords?
+Passwords create a centralized credential database - a high-value target. Pairing requires seeing the host's own screen - a QR code or a Device ID and PIN, with a new PIN at any time. There is nothing to store centrally, nothing to breach, nothing to phish.
+Device trust model
+Once paired, each device is identified by a unique
+device ID
+. The host maintains a local list of trusted devices. This trust relationship is:
+Stored locally
+on the host device only, in the protected storage its system provides - the Keychain on a Mac, encrypted system storage on Windows, a private file on Linux.
+Never transmitted
+- the server has no knowledge of which devices are trusted.
+Revocable
+- the host can remove a trusted device at any time.
+Session tokens (JWT)
+After pairing, short-lived signed tokens (24-hour expiry) are used for signaling server authentication.
+These tokens authenticate a device to the signaling server for room creation and message relay. They do
+not
+grant access to session content, which is protected by a separate DTLS handshake.
+AI agent access (Remio MCP Server)
+Remio is extending this same trust model to AI agents. Tools like Claude Code, Codex, or the Claude app can operate your machines remotely through the
+Remio MCP Server
+- and the security boundary is identical to the one a human client crosses:
+Everything is gated by your sign-in.
+An agent can only reach hosts that are online and paired to the account
+you
+authenticated with (Google or Apple sign-in, via OAuth). No authenticated account, no tools.
+Remio is a broker, not an operator.
+The MCP server's only job is to expose a set of tools scoped to your authenticated account and hand them to the AI tool
+you
+chose to connect. Remio cannot start a session with your machine on its own - a host only accepts connections that present proof of your account's authorization, exactly like the device trust model above.
+Same encrypted transport.
+Agent sessions ride the same end-to-end encrypted channels described in §04. Our servers still see only encrypted blobs - the zero-knowledge properties in §06 apply unchanged.
+Visible, killable, audited.
+An agent session is shown on the host while it runs, can be terminated instantly with a kill switch, and is recorded in a local audit log.
+§06 · Zero-knowledge design
+Zero-knowledge is not a marketing term at Remio - it is an architectural constraint. Our systems are designed so that session content is
+structurally inaccessible
+to Remio, its employees, or any third party.
+What our servers can see
+IP addresses of connecting devices (required for networking).
+Connection timestamps.
+Device IDs (opaque identifiers, not tied to personal information).
+Signaling metadata: SDP offer/answer exchange, ICE candidates.
+What our servers cannot see
+Screen content
+- video frames are SRTP-encrypted end-to-end.
+Audio
+- the same SRTP encryption as video.
+Input events
+- mouse, keyboard, touch are DTLS-encrypted.
+Cursor position
+- transmitted via encrypted data channel.
+File content
+- any file transfer occurs over encrypted channels.
+Clipboard data
+- encrypted data channel.
+Application state
+- what apps you are running, what you are working on.
+The zero-knowledge test
+If Remio received a legal subpoena for a user's session content, we would have nothing to produce. Not because we deleted it - but because we never had it. The data never touches our infrastructure in decryptable form.
+Data retention policy
+Because of our P2P architecture, there is effectively nothing to retain:
+Session content.
+Never stored. Real-time stream only.
+Signaling logs.
+Connection metadata retained for up to 30 days for debugging, then deleted. Contains no session content.
+User accounts.
+No accounts required. Optional Firebase Auth data is managed by Google's infrastructure and can be deleted by the user.
+Device information.
+Stored locally on each device. If you choose to sign in, your device list syncs to your account (see the
+privacy policy
+).
+P2P-first data flow
+In the majority of connections (where NAT traversal succeeds), data flows directly between devices without touching any server:
+# Best case: direct P2P
+Client &lt; - DTLS-SRTP (encrypted) - &gt; Host
+↑ No server involvement
+# Fallback: TURN relay
+Client &lt;- DTLS-SRTP -&gt; TURN server &lt;- DTLS-SRTP -&gt; Host
+↑ Still E2E encrypted
+↑ Server sees only encrypted blobs
+Even in the TURN relay fallback scenario, the relay server handles only encrypted packets. It acts as a dumb pipe - it cannot decrypt, inspect, or modify the data.
+§07 · Network security
+P2P connection establishment
+Remio uses the
+ICE (Interactive Connectivity Establishment)
+protocol to find the best possible connection path between devices:
+Host candidates
+- direct LAN connection on the same network.
+Server-reflexive candidates (STUN)
+- NAT traversal via STUN servers to discover the public IP.
+Relay candidates (TURN)
+- encrypted relay when a direct connection cannot be established.
+The ICE agent tests all candidate pairs simultaneously and selects the lowest-latency, most reliable path. Direct P2P is always preferred.
+Configurable transport policies
+Connections default to preferring direct P2P with automatic fallback to the encrypted relay. Stricter policies - forcing all traffic through the relay, or skipping LAN discovery entirely - are available for locked-down network environments.
+Rate limiting
+The signaling server implements aggressive rate limiting to prevent abuse:
+Endpoint
+Limit
+Burst
+Scope
+HTTP requests
+100/min
+20
+Per IP
+WebSocket connect
+10/min
+3
+Per IP
+Messages
+100/sec
+150
+Per connection
+Room creation
+5/min
+2
+Per device
+Expired rate limiters are automatically cleaned up on a 5-minute interval with a 10-minute TTL, preventing memory exhaustion from distributed attacks.
+DDoS protection
+Our signaling infrastructure is protected by
+Cloudflare
+, providing:
+Anycast DNS with a global edge network.
+Layer 3, 4, and 7 DDoS mitigation.
+Web Application Firewall (WAF).
+Rate limiting at the edge before traffic reaches origin.
+Bot detection and challenge pages.
+§08 · Client security
+Remio leverages the full security stack of each operating system to protect local data and ensure application integrity.
+macOS
+Keychain integration.
+All sensitive data (device trust tokens, JWT) is stored in the macOS Keychain, protected by the user's login credentials and hardware encryption.
+App Sandbox.
+Remio runs in a sandboxed environment with minimal permissions. Screen capture and accessibility require explicit user approval.
+Code signing.
+All builds are signed with Apple Developer certificates.
+Notarization.
+macOS builds are notarized by Apple, confirming they are free of known malware.
+Hardened runtime.
+Prevents code injection, library hijacking, and debugging in production builds.
+iOS
+App Transport Security (ATS).
+All network connections must use HTTPS/TLS. No exceptions configured.
+Data protection.
+Keychain items are encrypted with keys the device derives from its own hardware, and items marked this-device-only never leave it, not even in a backup.
+Keychain Services.
+Device credentials are stored in the iOS Keychain with
+kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+protection class.
+App Store review.
+All iOS builds pass Apple's security review process.
+No background data.
+The app does not collect or transmit data when in the background.
+Code signing &amp; verification
+# Verify Remio macOS binary - verify_signature.sh
+$ codesign --verify --deep --strict "Remio Host.app"
+# Remio Host.app: valid on disk
+$ spctl --assess --verbose "Remio Host.app"
+# Remio Host.app: accepted
+# source=Notarized Developer ID
+Why this matters
+In February 2024,
+AnyDesk
+'s code signing certificates were stolen in a breach. Attackers could sign malware with legitimate AnyDesk credentials. Remio's per-device trust model means there is no central certificate to steal - each device pairing is independent.
+§09 · Incident response
+Security track record
+As of February 2026, Remio has
+no history of security breaches or incidents
+. Our zero-knowledge architecture significantly reduces the attack surface - there is no central database of credentials or session data to target.
+Vulnerability reporting
+We encourage responsible disclosure from security researchers. If you discover a potential vulnerability:
+Email
+security@remio.net
+with a detailed description.
+Include steps to reproduce, if applicable.
+We acknowledge receipt within 48 hours.
+We aim to resolve confirmed vulnerabilities within 30 days.
+Reporters are credited in our security changelog, unless they prefer anonymity.
+Responsible disclosure policy
+We request a
+90-day disclosure window
+before public disclosure.
+We do not pursue legal action against researchers acting in good faith.
+We prioritize fixes by severity: critical, high, medium, low.
+A formal bug bounty program is on our roadmap.
+Incident response process
+In the event of a confirmed security issue:
+Containment.
+Isolate affected systems within 1 hour.
+Assessment.
+Determine scope and impact within 24 hours.
+Communication.
+Notify affected users within 72 hours (GDPR-compliant).
+Remediation.
+Deploy patches via the auto-update infrastructure.
+Post-mortem.
+Publish a transparency report.
+§10 · Compliance
+GDPR readiness
+Remio's zero-knowledge architecture is inherently GDPR-friendly because we minimize data collection to the absolute technical minimum:
+Data minimization.
+We collect only what is necessary for connection establishment.
+Right to erasure.
+Since we do not store user content, there is nothing to delete. Optional account data can be deleted on request.
+Data portability.
+Device trust data is stored locally and controlled by the user.
+Consent.
+PIN pairing is an explicit consent mechanism for each device.
+No cross-border data transfers of content.
+P2P connections keep data between devices; it never enters our infrastructure.
+SOC 2
+Not yet
+Remio does not hold a SOC 2 report or ISO 27001 certification yet. Organisations that need compliance documentation can write to security@remio.net, and we will answer a security questionnaire in detail.
+Not in place yet
+Independent security audit
+- no third-party penetration test or code review has been done yet.
+SOC 2 Type I
+- no report yet.
+SOC 2 Type II
+- no report yet.
+Bug bounty program
+- formal responsible-disclosure rewards.
+Data residency
+Because Remio is P2P-first, session data resides wherever your devices are. Your data never leaves the direct connection between your devices. The signaling server (hosted with Cloudflare and DigitalOcean) processes only connection metadata - and this metadata is not linked to any personal information.
+§11 · Comparison with alternatives
+The remote desktop industry has been plagued by high-profile security breaches. Here is how Remio's architecture fundamentally differs from centralized alternatives.
+Aspect
+AnyDesk
+TeamViewer
+Parsec
+Remio
+Architecture
+Centralized
+Centralized
+Centralized (Unity)
+P2P-first
+Account required
+Yes
+Yes
+Yes
+No
+Data routing
+Vendor servers
+Vendor servers
+Vendor servers
+Direct P2P
+E2E encryption
+TLS (server has keys)
+TLS (server has keys)
+DTLS-SRTP
+DTLS-SRTP
+Zero-knowledge
+No
+No
+Partial
+Full
+Known breaches
+Feb 2024
+Jun 2024
+None public
+None
+Breach impact
+All users (certs stolen)
+Corp network (APT29)
+-
+Individual device only
+Vendor data access
+Possible
+Possible
+Possible (Unity)
+Impossible
+Why centralized architectures fail
+The fundamental problem with centralized remote desktop services is that a single breach can compromise
+all users
+. When AnyDesk's production servers were breached in February 2024, attackers stole code signing certificates, potentially allowing them to distribute malware disguised as legitimate AnyDesk software. All user passwords had to be reset.
+When APT29 (a Russian state-sponsored group) breached TeamViewer's corporate network in June 2024, it raised questions about the integrity of the product itself - because a centralized architecture means the vendor has the technical capability to access sessions.
+Remio eliminates this class of attack entirely. A breach of our signaling server yields only connection metadata. There are no credentials to steal, no sessions to access, no certificates that can be used to sign malicious software targeting our users' devices.
+§12 · Conclusion
+Remio's security is not a set of features bolted onto a product - it is a consequence of architectural decisions made from day one. By choosing P2P over centralized, PIN pairing over passwords, and zero-knowledge over data collection, we have built a remote desktop where security is the default state, not an optional upgrade.
+We believe that
+privacy is not optional
+, and that
+trust should be earned through transparency
+, not demanded through terms of service. This whitepaper is part of that commitment.
+For questions, enterprise security reviews, or to report a vulnerability:
+Security inquiries:
+security@remio.net
+Enterprise sales:
+enterprise@remio.net
+General:
+hello@remio.net
+Keep exploring
+SECURITY
+Security &amp; privacy
+E2E encrypted ↗
+BENCHMARKS
+Latency benchmarks
+Measured numbers ↗
+GUIDE
+How Remio works
+5-minute setup ↗
+Download Remio free
+Install the host on the computer you want to reach, the client on the device you reach it from. End-to-end encrypted, peer-to-peer, no cloud account. The architecture above is how it ships today, not where it is headed.
+Download Remio - free
+Back to security
+Remio
+Remote desktop, reimagined.
+Product
+Download
+Features
+Pricing
+AI agents
+Use cases
+How it works
+Security
+Remote unlock
+Solutions
+Cloud gaming
+Creative pros
+Developers
+Apple Vision Pro
+Direct LAN connection
+Admin windows &amp; UAC
+Workflows
+3D &amp; CAD
+Video editing
+Music production
+Live streaming
+Audio streaming
+True 4:4:4 color
+Setup guides
+How to use Remio
+Android to Mac
+iPad to Mac setup
+Second display
+A laptop in your iPhone Duo
+Windows from iPhone
+Wake-on-LAN
+Linux &amp; Wayland
+Resources
+Documentation
+FAQ
+Compare alternatives
+Benchmarks
+Community
+Roadmap
+Blog
+Changelog
+Company
+About
+Press
+Privacy policy
+Terms of service
+Contact
+&copy; 2026 Remio Company Limited. All rights reserved.&nbsp;·
+Tiếng Việt
+·
+Deutsch
+·
+Français
+·
+Português (Brasil)
+·
+日本語
+·
+简体中文
+·
+हिन्दी
+·
+Español
+·
+Italiano
+·
+繁體中文
+·
+Bahasa Indonesia
+·
+Nederlands
+·
+한국어
+·
+Русский
+·
+Türkçe
+·
+ไทย
+·
+العربية

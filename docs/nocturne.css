@@ -1,0 +1,818 @@
+/* ============================================================================
+   Remio Landing · Nocturne — shared design system (extracted from index.html)
+   Source of truth: DESIGN-SYSTEM.md. Every rule here is generic / class- or
+   data-attribute-driven and reused across every migrated page. Hero-only CSS
+   (split-hero grid, moonrise, .l2 statement treatment, cluster/orbit/beam,
+   rcursor) stays inline in index.html.
+   ========================================================================== */
+/* ---- Fonts ---- */
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/inter-tight-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/inter-tight-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/inter-tight-vietnamese.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/poppins-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/poppins-600-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/poppins-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/poppins-700-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+/* JetBrains Mono — code blocks in article (template C) */
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/jetbrains-mono-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/jetbrains-mono-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/jetbrains-mono-vietnamese.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+/* ---- Tokens ---- */
+:root{
+  --bg-0:#34327b; --bg-1:#232066; --bg-2:#171553; --bg-3:#0d0c35; --bg-4:#0a0930;
+  --tx:#ffffff;
+  --tx-body:rgba(206,212,246,.85);
+  --tx-dim:rgba(206,212,246,.78);
+  --tx-faint:rgba(206,212,246,.72);
+  --glass:rgba(126,142,255,.08);
+  --glass-hi:rgba(126,142,255,.14);
+  --line:rgba(163,177,255,.22);
+  --line-md:rgba(163,177,255,.32);
+  --line-hi:rgba(163,177,255,.55);
+  --accent:#a9baff;
+  --glow:rgba(96,110,255,.35);
+  --pill-win:#57e6c4; --pill-mac:#e670f0; --pill-ios:#5f7cff; --pill-and:#f7d64b;
+  --f-head:'Poppins','Inter Tight',-apple-system,BlinkMacSystemFont,sans-serif;
+  --f-body:'Inter Tight',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+  --eo:cubic-bezier(.22,1,.36,1);
+  --spring:cubic-bezier(.34,1.45,.5,1);
+  --bezel:linear-gradient(155deg,#5a5a78 0%,#262640 26%,#131328 72%,#40405e 100%);
+}
+/* ---- Base ---- */
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:hidden;overflow-x:clip}
+/* A link to a heading (the apps' Help opens /docs/getting-started#step-4) lands it below the fixed nav, not under it */
+h1[id],h2[id],h3[id],h4[id]{scroll-margin-top:100px}
+/* Japanese has no spaces: break lines between phrases, not inside a word (browsers without it ignore the rule) */
+:lang(ja){word-break:auto-phrase}
+/* Korean separates words with spaces: break there, not between syllables ("원/격", a lone "요" on the last line) */
+:lang(ko){word-break:keep-all}
+body{
+  /* containing block for the ambient .orb layer — without it the orbs resolve
+     against the initial containing block and escape body's overflow-x clip,
+     widening the document and letting iOS Safari pan/zoom past the right edge */
+  position:relative;
+  font-family:var(--f-body);
+  color:var(--tx-body);
+  background:#0a0930;
+  background-image:
+    radial-gradient(1000px 640px at 80% -4%, rgba(126,116,255,.14), transparent 62%),
+    radial-gradient(760px 560px at 6% 26%, rgba(92,140,255,.10), transparent 62%),
+    radial-gradient(900px 700px at 94% 58%, rgba(120,100,255,.08), transparent 60%),
+    linear-gradient(180deg,var(--bg-0) 0%,var(--bg-1) 16%,var(--bg-2) 40%,var(--bg-3) 70%,var(--bg-4) 100%);
+  line-height:1.55;
+  overflow-x:hidden;overflow-x:clip;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:rgba(126,142,255,.4);color:#fff}
+/* a word wider than its whole line breaks instead of running off the screen: Android (WebView, in-app browsers) and Safari's
+   text size scale headings too, so at 200 % "alternative" alone is wider than a 371 px column. Changes no line at normal size
+   (A/B en / de / ar, 320-1440). Tables keep normal: Chrome counts break-word in a cell's min-content and the stacked cells
+   shrank to 5-9 px slivers */
+body{overflow-wrap:break-word}
+table{overflow-wrap:normal}
+/* mouse screens only: on a touch phone a styled ::-webkit-scrollbar turns every inner scroller (menu sheet, tables) into an 11 px desktop bar that eats the padding */
+@media (hover:hover) and (pointer:fine){
+::-webkit-scrollbar{width:11px}
+::-webkit-scrollbar-track{background:#0a0930}
+::-webkit-scrollbar-thumb{background:rgba(126,142,255,.28);border-radius:8px;border:3px solid #0a0930}
+::-webkit-scrollbar-thumb:hover{background:rgba(126,142,255,.45)}
+}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:var(--f-head);color:var(--tx)}
+/* ---- Starfield canvas ---- */
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+/* ---- Ambient moon orbs ---- */
+.orb{position:absolute;border-radius:50%;pointer-events:none;opacity:.75;
+  border:2px solid rgba(168,193,255,.28);
+  background:radial-gradient(circle at 32% 28%, rgba(170,195,255,.14), rgba(130,150,240,.05) 55%, rgba(130,150,240,0) 74%);}
+.orb-spin{position:absolute;inset:0;animation:orbspin 70s linear infinite}
+.orb-moonlet{position:absolute;left:15%;top:10%;width:29%;height:29%;border-radius:50%;
+  background:radial-gradient(circle,#f4f8ff 0%,#d6e3ff 26%,rgba(190,212,255,.55) 38%,rgba(170,200,255,.14) 56%,rgba(170,200,255,0) 70%);}
+@keyframes orbspin{to{transform:rotate(360deg)}}
+/* under 1100px the text column reaches the orbs: the moonlet's orbit (~1/3 of the orb) crosses copy, and its #f4f8ff
+   core leaves no text readable over it at any dimming - keep the ring, drop the moon (DESIGN-SYSTEM §5) */
+@media (max-width:1100px){.orb-moonlet{display:none}}
+/* ---- Reveal system ---- */
+[data-reveal]{opacity:0;transform:translateY(30px) scale(.985);transition:opacity 1s var(--eo),transform 1s var(--eo),filter 1s var(--eo)}
+[data-reveal].in{opacity:1;transform:none;filter:none}
+[data-reveal].fx-blur{filter:blur(10px)}
+[data-reveal].fx-blur.in{filter:blur(0)}
+/* ---- Nav ---- */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;border-bottom:1px solid transparent;
+  transition:background .35s,border-color .35s,padding .35s var(--eo),-webkit-backdrop-filter .35s,backdrop-filter .35s}
+.nav-in{max-width:1160px;margin:0 auto;padding:22px 32px;display:flex;align-items:center;justify-content:space-between;gap:20px;transition:padding .35s var(--eo)}
+.nav.scrolled{background:rgba(13,12,53,.62);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border-bottom-color:rgba(163,177,255,.14)}
+.nav.scrolled .nav-in{padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:12px;color:#fff}
+.brand-orb{position:relative;width:38px;height:38px;display:block;flex:none}
+.brand-orb .bo-img{width:100%;height:100%;border-radius:9px;display:block;
+  box-shadow:0 0 18px rgba(120,140,255,.4);transition:box-shadow .35s,transform .4s var(--spring)}
+.brand:hover .bo-img{box-shadow:0 0 28px rgba(150,168,255,.85);transform:scale(1.06)}
+.brand span{font-family:var(--f-head);font-weight:600;font-size:21px;letter-spacing:.01em}
+.nav-links{display:flex;align-items:center;gap:28px}
+.nav-links a{font-size:15px;font-weight:500;color:rgba(206,212,246,.8);position:relative;padding:4px 0;transition:color .25s}
+.nav-links a::after{content:"";position:absolute;left:0;right:100%;bottom:0;height:1.5px;background:var(--accent);transition:right .3s var(--eo)}
+.nav-links a:hover{color:#fff}
+.nav-links a:hover::after{right:0}
+.nav-links a.active{color:#fff}
+.nav-links a.active::after{right:0;box-shadow:0 0 8px rgba(169,186,255,.8)}
+/* scroll progress hairline */
+.nav-prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none;
+  transform-origin:0 50%;transform:scaleX(var(--sp,0));
+  background:linear-gradient(90deg,#8b9dff,#c9d4ff);opacity:0;transition:opacity .35s}
+.nav.scrolled .nav-prog{opacity:.9}
+/* ---- Buttons ---- */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:999px;
+  font-family:var(--f-body);font-weight:600;cursor:pointer;overflow:hidden;
+  /* a label too long for the screen wraps, balanced, instead of being cut by overflow:hidden (39 buttons in de / fr /
+     pt / ru at 390 px); one-line labels are unchanged since a flex item only wraps when it can't fit. anywhere: at 200 %
+     text one word ("Einrichtungsanleitung") is wider than the button - break-word can't shrink a flex item, anywhere can */
+  text-align:center;text-wrap:balance;overflow-wrap:anywhere;
+  transition:transform .3s var(--spring),background .25s,border-color .25s,box-shadow .35s;will-change:transform}
+/* only the label gives way when space runs out: an icon beside a wrapped label kept shrinking with it */
+.btn > :not(span:not([class])){flex-shrink:0}
+/* the ghost's 1.5 px border, transparent, with the gradient painted under it: a lite and a ghost button stacked on a phone
+   were 2-3 px apart in height (a row's stretch hid it); a padding offset would drift with border rounding per DPR */
+.btn-lite{border:1.5px solid transparent;background:linear-gradient(180deg,#ffffff,#e9edff) border-box;color:#1b1b4d;
+  box-shadow:0 1px 0 rgba(255,255,255,.95) inset,0 -8px 18px rgba(140,160,255,.28) inset,
+  0 12px 34px -10px rgba(90,110,255,.6),0 2px 6px rgba(3,5,28,.4)}
+.btn-lite:hover{background:#fff;transform:translateY(-2px) scale(1.02);
+  box-shadow:0 1px 0 rgba(255,255,255,.95) inset,0 -8px 18px rgba(140,160,255,.2) inset,
+  0 18px 50px -10px rgba(110,130,255,.85),0 0 0 1px rgba(255,255,255,.3)}
+.btn-lite:active{transform:scale(.97)}
+.nav-in > .btn{border:0}   /* no ghost beside it: keeps its old box (44 px on phones, matching the burger) */
+.btn-ghost{background:rgba(126,142,255,.12);border:1.5px solid var(--line-md);color:#e2e7ff}
+.btn-ghost:hover{background:rgba(126,142,255,.2);border-color:var(--line-hi);transform:translateY(-2px)}
+.btn-ghost:active{transform:scale(.97)}
+.btn-sm{padding:10px 22px;font-size:15px}
+.btn-lg{padding:15px 30px;font-size:17px}
+.btn .shine{position:absolute;top:0;bottom:0;left:-80%;width:55%;transform:skewX(-22deg);
+  background:linear-gradient(90deg,transparent,rgba(160,175,255,.35),transparent);pointer-events:none;transition:left .7s var(--eo)}
+.btn-lite .shine{background:linear-gradient(90deg,transparent,rgba(120,135,255,.28),transparent)}
+.btn:hover .shine{left:125%}
+.btn-arrow{display:inline-block;transition:transform .3s var(--eo)}
+.btn:hover .btn-arrow{transform:translateX(4px)}
+[dir="rtl"] .btn-arrow{scale:-1 1}   /* forward points left in Arabic; the hover nudge mirrors with it */
+/* a figure and its Latin unit read in the unit's direction: "120 fps", not "fps 120"; an Arabic unit stays right to left */
+[dir="rtl"] .stat-v,[dir="rtl"] td small,[dir="rtl"] .pill{unicode-bidi:plaintext}
+/* stacked platform icons — one glance says "runs everywhere" */
+/* 30 px icons in a 26 px line: the 2 px overhang sits in the padding, so this button is as tall as a plain .btn-lg */
+.plat-ics{display:inline-flex;align-items:center;margin-block:-2px}
+.plat-ics i{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;
+  background:rgba(126,142,255,.18);border:1px solid rgba(163,177,255,.38);margin-inline-start:-9px;
+  box-shadow:0 2px 8px rgba(3,5,28,.4);color:#dfe6ff;transition:transform .35s var(--spring)}
+.plat-ics i:first-child{margin-inline-start:0}
+.btn:hover .plat-ics i:nth-child(1){transform:translateX(-3px) rotate(-7deg)}
+.btn:hover .plat-ics i:nth-child(3){transform:translateX(3px) rotate(7deg)}
+/* ---- Badge editorial (hero/section eyebrow with orbiting light rim) ---- */
+.badge{position:relative;display:inline-flex;border-radius:999px;padding:1.5px;overflow:hidden;isolation:isolate}
+.badge::before{content:"";position:absolute;left:-60%;top:-320%;width:220%;height:740%;z-index:-1;
+  background:conic-gradient(rgba(163,177,255,.2) 0 72%,rgba(224,233,255,1) 86%,rgba(163,177,255,.2) 96%);
+  animation:orbspin 5s linear infinite}
+.badge-in{display:inline-flex;align-items:center;gap:9px;padding:9px 20px;border-radius:999px;
+  background:linear-gradient(180deg,rgba(40,38,110,.96),rgba(26,25,82,.96));
+  font-size:12px;font-weight:600;letter-spacing:.17em;text-transform:uppercase;color:#cdd7ff;
+  box-shadow:0 0 26px rgba(96,110,255,.22) inset}
+.badge .spark{color:var(--accent);letter-spacing:0;animation:sparkle 2.6s ease-in-out infinite}
+@keyframes sparkle{0%,100%{opacity:.45;transform:scale(.85) rotate(0deg)}50%{opacity:1;transform:scale(1.15) rotate(18deg)}}
+/* ---- Word-split rise (reusable heading treatment via #heroTitle/.hw/.hwi) ---- */
+/* capped + hyphens: a word wider than the whole heading line breaks inside it, hyphenated where the language has a dictionary -
+   "ontwikkelwerkstation," (nl), "desenvolvimento." (pt-br) on a 320 px phone ran 26-98 px past the heading, cut at the screen edge;
+   Android / Safari 200 % text does it in every language. A word that fits a line is one atomic box, so it never hyphenates */
+.hw{display:inline-block;max-width:100%;hyphens:auto;hyphenate-limit-chars:10 4 4;-webkit-hyphenate-limit-before:4;-webkit-hyphenate-limit-after:4}
+.hwi{display:inline-block;max-width:100%;opacity:0;transform:translateY(.55em) rotate(3deg);filter:blur(7px);
+  transition:opacity .8s var(--eo),transform .9s var(--eo),filter .9s var(--eo)}
+h1.on .hwi{opacity:1;transform:none;filter:none}
+/* ---- Single quiet reassurance line (microline) ---- */
+.microline{margin-top:20px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;
+  font-size:13.5px;font-weight:500;color:var(--tx-faint)}
+.microline svg{opacity:.6;vertical-align:-2px;transition:opacity .25s}
+.microline .mi{display:inline-flex;align-items:center;gap:6px}
+.microline .mi:hover svg{opacity:1}
+.microline i{width:3px;height:3px;border-radius:50%;background:rgba(206,212,246,.3)}
+/* ---- Remio Pro trial pill (home + Pricing hero) ---- */
+.trial-pill{display:inline-flex;align-items:center;gap:9px;margin-top:22px;padding:9px 18px;border-radius:999px;max-width:100%;
+  font-size:15px;font-weight:600;line-height:1.35;color:#a8f5e0;text-decoration:none;text-wrap:balance;
+  background:rgba(120,240,205,.08);border:1px solid rgba(168,245,224,.38);transition:background .25s,border-color .25s}
+.trial-pill:hover{background:rgba(120,240,205,.15);border-color:rgba(168,245,224,.65)}
+.trial-pill .spark{color:#a8f5e0;flex:none}
+/* ---- Fit-scaled stages (device compositions) ---- */
+.fit{position:relative;width:100%}
+.fit-stage{position:absolute;top:0;left:0;transform-origin:top left}
+.cl{position:absolute;will-change:transform}
+/* real device frames (Apple/Samsung hardware renders, transparent screen cutouts) */
+.devx{position:relative;filter:drop-shadow(0 34px 60px rgba(3,5,28,.55))}
+.devx .dfr{position:relative;z-index:2;display:block;width:100%;height:auto;pointer-events:none}
+.devx .dscr{position:absolute;z-index:1;overflow:hidden;background:#04040c;transform:translateZ(0)}
+.devx .dscr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mon .dscr{left:3.623%;top:4.878%;width:92.754%;height:70.244%;border-radius:6px}
+.mbx .dscr{left:11.689%;top:11.739%;width:76.623%;height:76.521%;border-radius:10px 10px 6px 6px}
+.iphx .dscr{left:7.112%;top:3.544%;width:85.775%;height:92.913%;border-radius:26px}
+.iphx-lg .dscr{border-radius:40px}
+.ipdx .dscr{left:3.817%;top:5.353%;width:92.366%;height:89.293%;border-radius:16px}
+/* glare sweep + arrival glint on device screens */
+.dscr::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:4;
+  background:linear-gradient(115deg,transparent 42%,rgba(190,205,255,.13) 50%,transparent 58%);
+  transform:translateX(-130%);transition:transform 1.4s var(--eo)}
+.glare .dscr::after,.dev:hover .dscr::after{transform:translateX(130%)}
+.dscr .flash{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 42%,rgba(190,210,255,.55),transparent 62%)}
+.glint .flash{animation:glint .8s var(--eo)}
+@keyframes glint{0%{opacity:0}22%{opacity:.9}100%{opacity:0}}
+/* connection lines — thin light pulses (light-line / beam) */
+.beam{position:absolute;inset:0;z-index:4;pointer-events:none;mix-blend-mode:screen}
+.beam .rail{fill:none;stroke:rgba(163,177,255,.16);stroke-width:1}
+.beam .brun{fill:none;stroke:#d3e0ff;stroke-width:1.4;stroke-linecap:round;
+  filter:drop-shadow(0 0 5px rgba(190,210,255,.95));
+  stroke-dasharray:9 41;animation:brun 3s linear infinite}
+.beam .b2{animation-delay:-1.6s;animation-duration:3.6s}
+@keyframes brun{to{stroke-dashoffset:-100}}
+.ping{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:rgba(169,186,255,.9);
+  box-shadow:0 0 12px rgba(169,186,255,.8);z-index:4;pointer-events:none}
+.ping::before,.ping::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(169,186,255,.7);animation:ripple 2.4s var(--eo) infinite}
+.ping::after{animation-delay:1.2s}
+@keyframes ripple{0%{transform:scale(1);opacity:.9}100%{transform:scale(4.4);opacity:0}}
+/* idle float — for device/visual lift */
+.floaty{animation:floaty 7s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-12px) rotate(.5deg)}}
+/* pairing scan pulse */
+.scanring{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;
+  border:2px solid rgba(169,186,255,.55);opacity:0;pointer-events:none;animation:scan 3.2s var(--eo) infinite;z-index:3}
+@keyframes scan{0%{transform:scale(.35);opacity:0}12%{opacity:.85}100%{transform:scale(3.1);opacity:0}}
+/* ---- Proof strip (award-style badges) ---- */
+.proof{position:relative;z-index:2;padding:78px 32px 0}
+/* minmax(0,1fr): a long word ("Kostenlos", "Бесплатно") no longer widens its column and pushes the last card off the
+   screen (641-900 px, 320-390 px); nocturne.js scales the row's values to fit instead (--fit) */
+.proof-grid{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+/* four in a row only where a card is ~180 px: below that "120 fps" / "~8 ms" broke onto two lines (768 px) */
+@media (max-width:1000px){.proof-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{padding:34px 22px 30px;border-radius:26px;background:var(--glass);border:1.5px solid var(--line);text-align:center;
+  transition:transform .4s var(--spring),border-color .3s,box-shadow .4s,background .3s}
+.stat:hover{transform:translateY(-5px);border-color:var(--line-hi);background:var(--glass-hi);box-shadow:0 20px 50px -18px rgba(96,110,255,.45)}
+.stat-v{font-family:var(--f-head);font-weight:700;font-size:calc(40px * var(--fit,1));color:#fff;font-variant-numeric:tabular-nums;
+  transition-property:none;
+  text-shadow:0 4px 34px rgba(96,110,255,.45)}
+.stat-l{margin-top:8px;font-size:14.5px;font-weight:500;color:var(--tx-dim);overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:10 4 4;-webkit-hyphenate-limit-before:4;-webkit-hyphenate-limit-after:4}
+.livedot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#57e6c4;box-shadow:0 0 10px rgba(87,230,196,.9);
+  margin-inline-end:9px;vertical-align:middle;animation:pulse 1.6s ease-in-out infinite;transform:translateY(-3px)}
+@keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
+/* ---- Sections ---- */
+.sec{position:relative;z-index:2;padding:130px 32px 0}
+.sec-head{max-width:1160px;margin:0 auto;text-align:center}
+.chip{display:inline-flex;align-items:center;gap:9px;padding:7px 16px;border-radius:999px;background:rgba(126,142,255,.1);
+  border:1.5px solid var(--line-md);font-size:13px;font-weight:500;color:#e2e7ff}
+.chip .spark{color:var(--accent)}
+.sec h2{margin-top:18px;font-weight:700;font-size:clamp(30px,4.6vw,46px);line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
+.sec-sub{margin:16px auto 0;max-width:640px;font-size:clamp(16px,2vw,19px);line-height:1.55;color:var(--tx-body);text-wrap:pretty}
+.sec-glow{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;
+  background:radial-gradient(ellipse,rgba(112,124,255,.16) 0%,rgba(112,124,255,.05) 45%,rgba(112,124,255,0) 70%)}
+/* native / device-showcase section */
+.native-stage{position:relative;margin-top:54px;display:flex;justify-content:center}
+.native-mac{perspective:1400px}
+.native-mac > .devx{transform:rotateX(var(--rx,14deg));transform-origin:50% 100%;transition:transform .12s linear}
+.native-shadow{margin:8px auto 0;width:600px;height:26px;border-radius:50%;background:radial-gradient(ellipse,rgba(3,5,28,.65) 0%,rgba(3,5,28,0) 70%)}
+.plat-chips{margin-top:34px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.plat-chips span{padding:9px 20px;border-radius:999px;background:rgba(126,142,255,.1);border:1.5px solid rgba(163,177,255,.28);
+  font-size:14px;font-weight:500;color:#e2e7ff;transition:background .25s,border-color .25s,transform .3s var(--spring)}
+.plat-chips span:hover{background:rgba(126,142,255,.18);border-color:var(--line-hi);transform:translateY(-2px)}
+/* feature rows */
+.feat{position:relative;z-index:2;max-width:1160px;margin:0 auto;padding:130px 32px 0;display:flex;align-items:center;gap:64px;flex-wrap:wrap}
+.feat.rev{flex-wrap:wrap-reverse}
+.feat-txt{flex:1 1 400px;min-width:min(320px,100%)}
+.feat-txt h2{margin-top:18px;font-weight:700;font-size:clamp(30px,4.4vw,42px);line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
+.feat-txt p{margin-top:16px;font-size:18px;line-height:1.6;color:var(--tx-body);text-wrap:pretty}
+.feat-txt .hl{margin-top:14px;font-size:16px;line-height:1.6;color:rgba(169,186,255,.92);font-weight:500}
+/* max-width: a content-sized item never clamped its 330-690 px stage ("width:Npx;max-width:100%" read 100% of itself),
+   so on phones the device was cut at the screen edge instead of scaled by .fit */
+.feat-dev{flex:0 0 auto;max-width:100%;margin:0 auto;position:relative}
+.feat-glow{position:absolute;left:50%;top:50%;width:640px;height:640px;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(112,124,255,.15) 0%,rgba(112,124,255,.05) 45%,rgba(112,124,255,0) 70%);pointer-events:none}
+/* host window */
+.host-win{position:relative;width:min(560px,86vw);margin:0 auto;animation:floaty 8s ease-in-out infinite}
+.host-win img{width:100%;height:auto;filter:drop-shadow(0 40px 80px rgba(3,5,28,.6))}
+/* ---- Cards grid (security) ---- */
+.grid4{max-width:1160px;margin:48px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:16px}
+/* Four cards never break 3 + 1: two rows of two until all four fit on one row. */
+@media (min-width:600px) and (max-width:1120px){.grid4:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,1fr)}}
+.card{position:relative;padding:28px 26px;border-radius:24px;background:var(--glass);border:1.5px solid var(--line);overflow:hidden;
+  transition:transform .4s var(--spring),border-color .3s,box-shadow .4s}
+.card::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .4s;pointer-events:none;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(150,168,255,.13),transparent 55%)}
+.card:hover{transform:translateY(-5px);border-color:var(--line-hi);box-shadow:0 24px 60px -20px rgba(96,110,255,.4)}
+.card:hover::before{opacity:1}
+.card svg{width:30px;height:30px;stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 0 8px rgba(169,186,255,.45))}
+.card h3{margin-top:14px;font-weight:600;font-size:19px}
+.card p{margin-top:10px;font-size:15px;line-height:1.55;color:rgba(206,212,246,.75)}
+/* ---- Steps ---- */
+.steps-wrap{position:relative;max-width:1160px;margin:52px auto 0}
+.steps-line{position:absolute;top:47px;left:6%;right:6%;height:2px;pointer-events:none;z-index:0}
+.steps-line line{stroke:rgba(169,186,255,.5);stroke-width:2;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s var(--eo) .3s}
+.steps-wrap.in .steps-line line{stroke-dashoffset:0}
+.steps{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px}
+.step{padding:32px 28px;border-radius:24px;background:rgba(23,21,83,.72);border:1.5px solid var(--line);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  transition:transform .4s var(--spring),border-color .3s,box-shadow .4s}
+.step:hover{transform:translateY(-5px);border-color:var(--line-hi);box-shadow:0 24px 60px -20px rgba(96,110,255,.4)}
+.step-n{display:inline-flex;align-items:center;justify-content:center;min-width:38px;min-height:30px;
+  font-family:var(--f-head);font-weight:700;font-size:15px;letter-spacing:.18em;color:var(--accent);
+  text-shadow:0 0 18px rgba(169,186,255,.6)}
+.step h3{margin-top:14px;font-weight:600;font-size:20px}
+.step p{margin-top:10px;font-size:15px;line-height:1.55;color:rgba(206,212,246,.75)}
+/* ---- CTA ---- */
+.cta{position:relative;z-index:2;padding:150px 32px 110px;text-align:center}
+.cta-inner{position:relative;max-width:1160px;margin:0 auto}
+.cta-moon{position:relative;display:inline-block}
+.cta-moon img{width:96px;height:96px;border-radius:22px;
+  box-shadow:0 0 0 2px rgba(255,255,255,.14),0 24px 60px -10px rgba(90,110,255,.5);animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{0%,100%{box-shadow:0 0 0 2px rgba(255,255,255,.14),0 24px 60px -10px rgba(90,110,255,.5)}
+  50%{box-shadow:0 0 0 2px rgba(255,255,255,.22),0 24px 90px -6px rgba(110,130,255,.75)}}
+.cta-orbit{position:absolute;inset:-26px;animation:orbspin 14s linear infinite;pointer-events:none}
+.cta-orbit i{position:absolute;left:50%;top:0;width:6px;height:6px;margin-left:-3px;border-radius:50%;
+  background:#e8eeff;box-shadow:0 0 10px rgba(220,232,255,.9)}
+.cta h2{margin-top:30px;font-weight:700;font-size:clamp(34px,5.4vw,52px);line-height:1.1;letter-spacing:-.015em;
+  text-shadow:0 6px 60px rgba(96,110,255,.35);text-wrap:balance}
+.cta-sub{margin:18px auto 0;max-width:560px;font-size:19px;line-height:1.55;color:var(--tx-body)}
+.cta-btns{margin-top:32px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+/* ---- Footer ---- */
+.footer{position:relative;z-index:2;margin-top:40px;border-top:1px solid rgba(163,177,255,.14);background:rgba(8,7,40,.4)}
+.footer-top{max-width:1160px;margin:0 auto;padding:56px 32px 24px;display:flex;gap:48px;flex-wrap:wrap;justify-content:space-between}
+.footer-brand{max-width:240px}
+.footer-brand p{margin-top:12px;font-size:14px;color:var(--tx-faint)}
+.footer-cols{display:flex;gap:44px;flex-wrap:wrap}
+.fcol{min-width:130px}
+.fcol h3{font-family:var(--f-body);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--tx-faint);margin-bottom:14px}
+.fcol a{display:block;font-size:14px;color:rgba(206,212,246,.66);padding:4px 0;transition:color .2s,transform .25s var(--eo)}
+.fcol a:hover{color:#fff;transform:translateX(3px)}
+.footer-bottom{max-width:1160px;margin:0 auto;padding:22px 32px 34px;border-top:1px solid rgba(163,177,255,.1);
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.footer-bottom p{font-size:14px;color:var(--tx-faint)}
+/* a language name never breaks inside ("Português / (Brasil)", "繁體 / 中文") */
+.footer-bottom p a{white-space:nowrap}
+.footer-bottom p a:hover{color:#fff}
+.fsoc{display:flex;gap:18px}
+/* a 38 x 44 tap area (the 18 px gap plus the icon, so neighbours don't overlap) around a 20 px icon; the negative margin
+   keeps every icon where it was across, and centred on the row's text (it sat 3.5 px high in a 27 px line box) */
+.fsoc a{display:flex;align-items:center;justify-content:center;width:38px;height:44px;margin:-12px -9px;
+  color:rgba(206,212,246,.55);transition:color .2s,transform .3s var(--spring)}
+.fsoc a:hover{color:#fff;transform:translateY(-2px)}
+/* ============================================================================
+   Article typography (template C — blog/*, docs, whitepapers). 1-column 760px.
+   ========================================================================== */
+.article{max-width:760px;margin:0 auto;padding:0 32px}
+.article p{margin-top:20px;font-size:17px;line-height:1.72;color:var(--tx-body);text-wrap:pretty}
+.article h2{margin-top:56px;font-weight:700;font-size:clamp(26px,3.4vw,34px);line-height:1.2;letter-spacing:-.01em;text-wrap:balance}
+.article h3{margin-top:38px;font-weight:600;font-size:clamp(20px,2.6vw,24px);line-height:1.25;text-wrap:pretty}
+.article h2 + p,.article h3 + p{margin-top:14px}
+.article ul,.article ol{margin-top:18px;padding-inline-start:26px}
+.article li{margin-top:9px;font-size:17px;line-height:1.68;color:var(--tx-body)}
+.article li::marker{color:var(--accent)}
+.article a:not(.btn){color:var(--accent);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(169,186,255,.4);transition:text-decoration-color .2s,color .2s}
+.article a:not(.btn):hover{color:#fff;text-decoration-color:#fff}
+.article strong,.article b{color:#fff;font-weight:600}
+/* a URL or API name longer than a phone line breaks inside instead of running off the screen */
+.article code{overflow-wrap:anywhere;font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;
+  background:rgba(126,142,255,.12);border:1px solid var(--line);border-radius:6px;padding:.12em .4em;color:#dfe6ff}
+.article pre{margin-top:22px;padding:20px 22px;border-radius:16px;overflow-x:auto;
+  background:rgba(8,7,40,.6);border:1px solid var(--line);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.article pre code{background:none;border:0;padding:0;font-size:14px;line-height:1.6;color:#dfe6ff}
+.article blockquote{margin:26px 0 0;padding:14px 24px;border-inline-start:3px solid var(--accent);
+  background:rgba(126,142,255,.07);border-radius:0 14px 14px 0;color:var(--tx-body);font-style:italic}
+.article blockquote p{margin-top:0}
+.article img{max-width:100%;height:auto;border-radius:16px;margin-top:26px;border:1px solid var(--line)}
+.article hr{margin:44px 0;border:0;border-top:1px solid var(--line)}
+.article-head{max-width:760px;margin:0 auto 8px;padding:0 32px;text-align:center}
+.article-meta{margin-top:16px;font-size:13.5px;font-weight:500;color:var(--tx-faint);text-wrap:balance}
+.article-meta a:not(.btn){color:var(--accent)}
+.breadcrumb{max-width:760px;margin:0 auto 26px;padding:0 32px;font-size:13.5px;color:var(--tx-faint);overflow-wrap:break-word}
+.breadcrumb a{color:var(--accent);transition:color .2s}
+.breadcrumb a:hover{color:#fff}
+/* inline-block: the locale markup has no space around the › separators, so the trail was one unbreakable word
+   (de docs at large text: 121 px off screen); an atomic inline is a break opportunity on both sides */
+.breadcrumb span{opacity:.6;margin:0 6px;display:inline-block}
+/* ---- Responsive ---- */
+@media (max-width:900px){
+  .nav-links{display:none}
+  .feat{gap:44px;padding-top:104px}
+  .sec{padding-top:104px}
+}
+/* a German compound longer than a phone line ("Zusammenfassung" at 320 px) is hyphenated, not cut */
+@media (max-width:480px){:lang(de) :is(h1,h2,h3){hyphens:auto;hyphenate-limit-chars:10 4 4;-webkit-hyphenate-limit-before:4;-webkit-hyphenate-limit-after:4}}
+@media (max-width:640px){
+  .sec,.proof,.feat,.cta{padding-inline-start:20px;padding-inline-end:20px}
+  /* the section already gives the phone gutter: a block inside it that adds its own sat 40-350 px at 390 while every
+     heading, paragraph and card spans 20-370 (page wrappers carry padding 0 here for the same reason) */
+  .sec .feat,.article-head .article-meta{padding-inline-start:0;padding-inline-end:0}
+  .microline{gap:9px;font-size:12.5px}
+  .nav-in{padding-inline-start:20px;padding-inline-end:20px}
+  .footer-top,.footer-bottom{padding-inline-start:20px;padding-inline-end:20px}
+  .proof-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .stat{padding:20px 14px}
+  .stat-v{font-size:calc(27px * var(--fit,1))}
+  .steps-line{display:none}
+  .footer-cols{gap:28px}
+  .fcol{min-width:calc(50% - 14px)}
+  .cta{padding-top:110px}
+  .article,.article-head,.article-meta,.breadcrumb{padding-inline-start:20px;padding-inline-end:20px}
+  .article pre code{white-space:pre-wrap;word-break:break-all}
+}
+/* ---- Reduced motion ---- */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  [data-reveal]{opacity:1;transform:none;filter:none}
+  .hwi{transform:none}
+}
+
+/* ---- Related / cluster-link cards (internal linking) ---- */
+.related{max-width:760px;margin:56px auto 0;padding:0 32px}
+.related-h{font-family:var(--f-head);font-weight:600;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.related-grid{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:14px}
+.related-card{display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:18px;background:var(--glass);
+  border:1.5px solid var(--line);text-decoration:none;transition:transform .3s,border-color .3s,box-shadow .3s}
+.related-card:hover{transform:translateY(-4px);border-color:var(--line-hi);box-shadow:0 20px 46px -22px rgba(96,110,255,.4)}
+.related-tag{font-family:var(--f-body);font-size:11px;font-weight:600;letter-spacing:.1em;color:var(--tx-dim)}
+.related-title{font-family:var(--f-head);font-weight:600;font-size:15.5px;line-height:1.32;color:#fff}
+.related-meta{margin-top:auto;font-size:12.5px;color:var(--tx-faint)}
+@media (max-width:640px){.related{padding:0 20px}.related-grid{grid-template-columns:1fr}}
+
+/* ── FAQ accordion ─────────────────────────────────────────────────────────
+   Promoted from per-page <style> blocks (faq.html et al) so any page can drop
+   in a .faq-list without carrying its own copy. Pages that still define these
+   rules locally simply override with identical values — harmless. */
+.faq-list{max-width:820px;margin:40px auto 0;padding:0 32px;display:flex;flex-direction:column;gap:12px}
+.faq-item{border-radius:18px;background:var(--glass);border:1.5px solid var(--line);
+  overflow:hidden;transition:border-color .3s var(--eo),background .3s var(--eo)}
+.faq-item[open]{border-color:var(--line-hi);background:var(--glass-hi)}
+.faq-item summary{list-style:none;cursor:pointer;padding:18px 22px;display:flex;align-items:center;
+  justify-content:space-between;gap:16px;font-weight:600;font-size:16.5px;color:#fff}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:"";flex:0 0 auto;width:11px;height:11px;
+  border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);
+  transform:rotate(45deg) translateY(-2px);transition:transform .3s var(--eo)}
+.faq-item[open] summary::after{transform:rotate(-135deg) translateY(-1px)}
+/* answers grow open instead of jumping a whole card in one frame (DESIGN-SYSTEM §4 Disclosure); browsers without
+   ::details-content / interpolate-size keep the instant native toggle */
+.faq-item,.faq details,.dp-more{interpolate-size:allow-keywords}
+.faq-item::details-content,.faq details::details-content,.dp-more::details-content{block-size:0;opacity:0;overflow:clip;
+  transition:block-size .35s var(--eo),opacity .35s var(--eo),content-visibility .35s allow-discrete}
+.faq-item[open]::details-content,.faq details[open]::details-content,.dp-more[open]::details-content{block-size:auto;opacity:1}
+/* WebKit and Firefox 143+ have ::details-content but no interpolate-size: nocturne.js eases the <details> box there. While it does
+   (.is-ease) only opacity transitions, so the open state lands at once and can be measured (WebKit holds a
+   content-visibility transition back a frame), and a shutting answer stays laid out and fades inside the card */
+details.is-ease::details-content{transition:opacity .35s var(--eo)}
+details.is-ease:not([open])::details-content{block-size:auto;content-visibility:visible}
+/* own rule: the global reduce rule's `*` does not reach ::details-content, and an unknown pseudo would void that whole rule */
+@media (prefers-reduced-motion:reduce){.faq-item::details-content,.faq details::details-content,.dp-more::details-content{transition:none}}
+.faq-answer{padding:0 22px 20px;font-size:15.5px;line-height:1.66;color:var(--tx-body)}
+.faq-answer strong{color:#fff;font-weight:600}
+.faq-answer a{color:var(--accent);text-decoration:underline;text-underline-offset:3px;
+  text-decoration-color:rgba(169,186,255,.4);transition:color .2s,text-decoration-color .2s}
+.faq-answer a:hover{color:#fff;text-decoration-color:#fff}
+.faq-answer ol,.faq-answer ul{margin:12px 0 0;padding-inline-start:22px}
+.faq-answer li{margin-top:7px}
+.faq-answer li::marker{color:var(--accent)}
+@media (max-width:640px){.faq-list{padding:0}.faq-item summary{padding:16px 18px;font-size:15.5px}}
+
+/* ============================================================================
+   Remio 3.0 components (2026-09) — shared by index, pricing and their vi/ twins.
+   Additive only: nothing above this line changes.
+   ========================================================================== */
+/* ---- Tags: NEW · PRO · SOON (same marks the apps wear) ---- */
+.tag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-family:var(--f-body);
+  font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;line-height:1.45;white-space:nowrap;vertical-align:middle}
+.tag-new{color:#15134a;background:linear-gradient(180deg,#f2f5ff,#c9d4ff);box-shadow:0 0 14px rgba(169,186,255,.4)}
+.tag-pro{color:#15134a;background:linear-gradient(135deg,#8b7fff,#b4a8ff);box-shadow:0 0 16px rgba(130,115,255,.5),inset 0 1px 0 rgba(255,255,255,.35)}
+.tag-soon{color:#cdd7ff;background:rgba(126,142,255,.1);border:1px solid var(--line-md);padding:2px 8px}
+.tag-free{color:#06302a;background:linear-gradient(180deg,#a8f5e0,#57e6c4);box-shadow:0 0 14px rgba(87,230,196,.35)}
+/* ---- Check / cross marks ---- */
+.ck,.xx{width:18px;height:18px;flex:none;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+.ck{stroke:#57e6c4;filter:drop-shadow(0 0 6px rgba(87,230,196,.4))}
+.xx{stroke:rgba(206,212,246,.3)}
+/* ---- Platform marquee ---- */
+.marq-sec{position:relative;z-index:2;padding:70px 0 0}
+.marq-cap{text-align:center;padding:0 20px;font-size:12px;font-weight:600;letter-spacing:.17em;text-transform:uppercase;color:var(--tx-faint)}
+/* max-width: one copy of the track is 1851-2078 px (hi-ja); a strip wider than that ran out before the -50% lap ended
+   (2560 px: the right ~600 px empty for a third of every lap) */
+.marq{margin:20px auto 0;max-width:1800px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.marq-track{display:flex;gap:12px;width:max-content;padding:4px 12px 4px 0;animation:marq 46s linear infinite}
+.marq:hover .marq-track{animation-play-state:paused}
+@keyframes marq{to{transform:translateX(-50%)}}
+/* RTL: the copy sits to the left of the original, so the loop runs rightwards (toward the start, as LTR runs
+   leftwards); with -50% the strip slid off and the right half went empty before snapping back. */
+[dir="rtl"] .marq-track{animation-name:marq-rtl}
+@keyframes marq-rtl{to{transform:translateX(50%)}}
+.marq-it{display:inline-flex;align-items:center;gap:10px;padding:11px 20px 11px 16px;border-radius:999px;background:var(--glass);
+  border:1.5px solid var(--line);font-size:15px;font-weight:600;color:#e2e7ff;white-space:nowrap}
+.marq-it svg{width:20px;height:20px;fill:currentColor;color:var(--accent);filter:drop-shadow(0 0 6px rgba(169,186,255,.4))}
+.marq-it small{font-size:12px;font-weight:500;color:var(--tx-faint)}
+/* ---- Bento grid ---- */
+.bento{max-width:1160px;margin:52px auto 0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.bx{position:relative;display:flex;flex-direction:column;min-height:290px;padding:28px 28px 0;border-radius:28px;overflow:hidden;isolation:isolate;
+  background:linear-gradient(180deg,rgba(126,142,255,.11),rgba(126,142,255,.035));border:1.5px solid var(--line);
+  transition:transform .4s var(--spring),border-color .3s,box-shadow .4s}
+.bx::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .4s;pointer-events:none;
+  background:radial-gradient(520px circle at var(--mx,50%) var(--my,0%),rgba(150,168,255,.13),transparent 55%)}
+.bx:hover{transform:translateY(-4px);border-color:var(--line-hi);box-shadow:0 30px 70px -28px rgba(96,110,255,.5)}
+.bx:hover::before{opacity:1}
+.bx > .bx-tags,.trio-it > .bx-tags{display:flex;align-items:center;gap:7px;flex-wrap:wrap} /* scoped: blog.html owns a different .bx-tags */
+.bx h3{margin-top:14px;font-weight:600;font-size:clamp(20px,2.1vw,24px);line-height:1.2;letter-spacing:-.005em;text-wrap:balance}
+.bx p{margin-top:10px;font-size:15.5px;line-height:1.55;color:rgba(206,212,246,.78);max-width:470px;text-wrap:pretty}
+.bx-vis{position:relative;margin-top:auto;padding-top:26px;display:flex;justify-content:center;align-items:flex-end;min-height:120px}
+.bx-pad{padding-bottom:28px}
+.c-4{grid-column:span 4}.c-5{grid-column:span 5}.c-6{grid-column:span 6}.c-7{grid-column:span 7}.c-8{grid-column:span 8}.c-12{grid-column:span 12}
+@media (max-width:1000px){.c-4,.c-5,.c-7,.c-8{grid-column:span 6}}
+@media (max-width:700px){.bento>*{grid-column:span 12}.bx{min-height:0}}
+/* ---- Plans (pricing cards) ---- */
+.plans{max-width:1160px;margin:44px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:18px;align-items:stretch}
+.plan{position:relative;display:flex;flex-direction:column;padding:32px 30px 30px;border-radius:28px;background:rgba(23,21,83,.72);
+  border:1.5px solid var(--line);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:transform .4s var(--spring),box-shadow .4s,border-color .3s}
+.plan:hover{transform:translateY(-4px);border-color:var(--line-hi)}
+.plan-hot{border-color:rgba(200,212,255,.62);background:linear-gradient(180deg,rgba(56,50,150,.92),rgba(26,24,92,.92));
+  box-shadow:0 0 0 1px rgba(169,186,255,.22),0 40px 100px -34px rgba(110,130,255,.8),inset 0 1px 0 rgba(255,255,255,.14)}
+.plan-hot:hover{box-shadow:0 0 0 1px rgba(169,186,255,.35),0 46px 110px -30px rgba(120,140,255,.95),inset 0 1px 0 rgba(255,255,255,.16)}
+.plan-flag{position:absolute;top:-12px;left:50%;transform:translateX(-50%);padding:4px 13px;border-radius:999px;white-space:nowrap;
+  font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#15134a;
+  background:linear-gradient(180deg,#f2f5ff,#c9d4ff);box-shadow:0 6px 20px rgba(96,110,255,.55)}
+.plan-name{display:flex;align-items:center;gap:10px;font-family:var(--f-head);font-weight:600;font-size:21px;color:#fff}
+.plan-desc{margin-top:8px;font-size:14.5px;line-height:1.5;color:var(--tx-dim);text-wrap:pretty}
+.plan-price{margin-top:22px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;color:#fff}
+.plan-price b{font-family:var(--f-head);font-size:48px;font-weight:700;line-height:1;letter-spacing:-.025em;font-variant-numeric:tabular-nums;
+  text-shadow:0 4px 34px rgba(96,110,255,.5)}
+.plan-price span{font-size:15px;font-weight:500;color:var(--tx-dim)}
+.plan-note{margin-top:8px;font-size:13.5px;line-height:1.5;color:var(--tx-faint);min-height:20px}
+.plan-note b{color:#dfe6ff;font-weight:600}
+.plan .btn{margin-top:24px;width:100%}
+.plan-list{list-style:none;margin-top:26px;padding-top:22px;border-top:1px solid rgba(163,177,255,.14);display:flex;flex-direction:column;gap:11px}
+.plan-list li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.45;color:var(--tx-body)}
+.plan-list li .ck,.plan-list li .xx{margin-top:0}
+.plan-list li .tag{margin-inline-start:2px}
+.plan-list .grp{display:block;margin-top:10px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.plan-list .grp:first-child{margin-top:0}
+.plan-foot{margin-top:auto;padding-top:22px;font-size:12.5px;line-height:1.5;color:var(--tx-faint)}
+/* ---- Versus table ---- */
+.vs-wrap{max-width:1160px;margin:46px auto 0;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:14px 0 8px;
+  scrollbar-width:thin;scrollbar-color:rgba(126,142,255,.35) transparent}
+.vs{width:100%;min-width:780px;border-collapse:separate;border-spacing:0}
+.vs th,.vs td{padding:15px 14px;font-size:14.5px;line-height:1.35;text-align:center;border-bottom:1px solid rgba(163,177,255,.1);color:var(--tx-dim)}
+.vs thead th{font-family:var(--f-head);font-weight:600;font-size:15px;color:#fff;padding-top:22px;padding-bottom:18px;border-bottom-color:rgba(163,177,255,.22)}
+.vs th:first-child,.vs td:first-child{text-align:start;color:var(--tx-body);font-weight:500;min-width:190px}
+.vs .me{position:relative;background:rgba(126,142,255,.14);color:#fff;font-weight:600;border-inline-start:1.5px solid rgba(190,205,255,.45);border-right:1.5px solid rgba(190,205,255,.45)}
+.vs thead .me{border-top:1.5px solid rgba(190,205,255,.45);border-radius:20px 20px 0 0;box-shadow:0 -20px 60px -30px rgba(120,140,255,.9)}
+.vs tbody tr:last-child .me{border-bottom:1.5px solid rgba(190,205,255,.45);border-radius:0 0 20px 20px}
+.vs tbody tr:last-child td{border-bottom:0}
+.vs .me-logo{display:inline-flex;align-items:center;gap:8px}
+.vs .me-logo img{width:22px;height:22px;border-radius:6px}
+.vs small{display:block;margin-top:3px;font-size:12px;font-weight:500;color:var(--tx-faint)}
+.vs .me small{color:rgba(206,212,246,.7)}
+.vs-note{max-width:1160px;margin:14px auto 0;font-size:12.5px;line-height:1.55;color:var(--tx-faint);text-align:center}
+.vs-note a{color:var(--accent)}
+@media (max-width:820px){.vs th:first-child,.vs td:first-child{position:sticky;inset-inline-start:0;z-index:2;background:#131150}}
+/* ---- Link cards (use cases) ---- */
+a.card{display:block;color:inherit}
+.card .go{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:14px;font-weight:600;color:var(--accent);transition:gap .3s var(--eo)}
+a.card:hover .go{gap:10px}
+/* ---- Mobile nav sheet (burger is injected by nocturne.js) ---- */
+.nav-burger{display:none;position:relative;flex:none;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line-md);
+  background:rgba(126,142,255,.1);color:#e2e7ff;cursor:pointer;transition:background .25s,border-color .25s}
+.nav-burger:hover{background:rgba(126,142,255,.18);border-color:var(--line-hi)}
+.nav-burger span{position:absolute;left:12px;right:12px;height:1.8px;border-radius:2px;background:currentColor;transition:transform .3s var(--eo),opacity .2s}
+/* 44 tall, 1.5 border: the middle bar sits on the 20.5 px centre line */
+.nav-burger span:nth-child(1){top:14.1px}.nav-burger span:nth-child(2){top:19.6px}.nav-burger span:nth-child(3){top:25.1px}
+.nav.open .nav-burger span:nth-child(1){transform:translateY(5.5px) rotate(45deg)}
+.nav.open .nav-burger span:nth-child(2){opacity:0}
+.nav.open .nav-burger span:nth-child(3){transform:translateY(-5.5px) rotate(-45deg)}
+/* The sheet applies wherever nocturne.js sets .nav.tight: at ≤900 px, and on wider screens whose link row cannot keep
+   one line (up to 1180 px in Russian, any desktop at the largest text) - there the row used to wrap its labels, crush
+   the CTA to two lines or push it off screen. :where() keeps each rule at the specificity it had in the old ≤900 media
+   block. Before the script runs a phone keeps the bar spacing below; its links are hidden under Responsive. */
+@media (max-width:900px){.nav-in{gap:10px}.nav-in > .btn{margin-inline-start:auto;min-height:44px}}
+:where(.nav.tight) .nav-in{gap:10px}
+:where(.nav.tight) .nav-in > .btn{margin-inline-start:auto;min-height:44px}
+:where(.nav.tight) .nav-burger{display:inline-block}
+.nav.open:where(.tight){background:rgba(13,12,53,.9);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%)}
+/* the sheet's layout lives on the closed state too, so closing only fades it (DESIGN-SYSTEM §4 Menu / sheet) */
+:where(.nav.tight) .nav-links{display:none;position:absolute;top:100%;left:12px;right:12px;flex-direction:column;align-items:stretch;gap:2px;
+    padding:10px;border-radius:20px;background:rgba(16,14,62,.96);border:1px solid var(--line);
+    box-shadow:0 30px 80px -20px rgba(3,5,28,.85);
+    /* the nav is fixed, so a sheet taller than the screen could never be scrolled to: it scrolls itself (88 = nav at the top + 12 gap) */
+    max-height:calc(100vh - 100px);max-height:calc(100dvh - 100px);overflow-y:auto;overscroll-behavior:contain;
+    opacity:0;transform:translateY(-8px);transition:opacity .16s ease-in,transform .16s ease-in,display .16s allow-discrete}
+.nav.open:where(.tight) .nav-links{display:flex;opacity:1;transform:none;animation:sheetIn .28s var(--eo)}
+:where(.nav.tight) .nav-links a{padding:13px 14px;border-radius:12px;font-size:16px;color:#e2e7ff}
+:where(.nav.tight) .nav-links a::after{display:none}
+:where(.nav.tight) .nav-links a:hover,:where(.nav.tight) .nav-links a.active{background:rgba(126,142,255,.13);color:#fff}
+/* nocturne.js lays the desktop row out for one synchronous read: the class round trip must not start the sheet's fade */
+.nav.measure,.nav.measure *{transition:none!important}
+@keyframes sheetIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+/* visually hidden, still focusable (billing radios) */
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+@media (max-width:640px){.vs-wrap{padding-inline-start:0;padding-inline-end:0}.vs-note{padding:0}}
+/* the top-bar CTA also lives in the mobile sheet; tiny phones keep only the burger + brand */
+.nav-links .nav-cta-m{display:none}
+:where(.nav.tight) .nav-links .nav-cta-m{margin-top:6px;text-align:center;color:#15134a;font-weight:600;
+  background:linear-gradient(180deg,#fff,#e2e8ff)}
+@media (max-width:360px){.nav-in > .btn{display:none}.nav-burger{margin-inline-start:auto}}
+/* the sheet copy shows only when the bar has dropped its own CTA: two "Get the app" one above the other is noise, and the copy pushed the sheet past an 840 px phone */
+:where(.nav.tight.cta-off) .nav-links .nav-cta-m{display:block}
+@media (max-width:360px){:where(.nav.tight) .nav-links .nav-cta-m{display:block}}
+/* same, wherever the CTA label would wrap beside the burger (nocturne.js measures it) */
+.nav.cta-off .nav-in > .btn{display:none}.nav.cta-off .nav-burger{margin-inline-start:auto}
+/* ---- 3-column comparison tables (.cmp: feature · Remio · them) on phones: the 560-580 px table used to scroll
+   sideways, hiding the very column being compared. Stack instead: feature on its own line, the two answers side by
+   side under their headers (DESIGN-SYSTEM §6.9). :has() picks exactly-3-column tables and outranks the per-page
+   copies of .cmp; without :has() the old sideways scroll stays. ---- */
+@media (max-width:640px){
+  .cmp:has(>thead>tr>th:nth-child(3):last-child){min-width:0}
+  .cmp:has(>thead>tr>th:nth-child(3):last-child) tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .cmp:has(>thead>tr>th:nth-child(3):last-child) :is(th,td):first-child{grid-column:1/-1}
+  .cmp:has(>thead>tr>th:nth-child(3):last-child) thead th:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} /* hidden from sight only: display:none took the "Capability" header out of what a screen reader reads per row */
+  .cmp:has(>thead>tr>th:nth-child(3):last-child) tbody tr:not(.cat) td:first-child{padding-bottom:4px;border-bottom:0;
+    font-size:13px;font-weight:600;letter-spacing:.01em}
+  /* at large text a German compound ("Plattformunterstützung") is wider than the phone: hyphenated, not run off.
+     Feature names only split compounds of 18+ letters: the 10-letter rule hyphenated ordinary words at normal size */
+  .cmp:has(>thead>tr>th:nth-child(3):last-child) thead th{overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:10 4 4;-webkit-hyphenate-limit-before:4;-webkit-hyphenate-limit-after:4}
+  .cmp:has(>thead>tr>th:nth-child(3):last-child) tbody tr:not(.cat) td:first-child{overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:18 6 6;-webkit-hyphenate-limit-before:6;-webkit-hyphenate-limit-after:6}
+  .cmp:has(>thead>tr>th:nth-child(3):last-child) tbody tr:not(.cat) td:not(:first-child){padding-top:4px;overflow-wrap:break-word}
+}
+/* ---- Comparison tables of 4+ columns on phones: each cell carries its column name in data-label; a row becomes a
+   block - the row name, then "column | answer" lines - so every compared app stays on screen (DESIGN-SYSTEM §6.9).
+   The header row stays for screen readers (nocturne.js adds ARIA table roles: older WebKit drops a table's semantics
+   once its rows are display:block; WebKit on macOS 27 keeps them either way); the visual label has empty alt text so it is not read twice. ---- */
+/* No sideways scroll on tablets either: the columns share the width (the per-page min-width was for the old scroll). */
+.cmp:has(td[data-label]),.cmp:has(td[data-label]) > table{min-width:0}  /* Chromebook / Windows 11 Home wrap the table in a div.cmp */
+@media (max-width:640px){
+  .cmp:has(td[data-label]) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .cmp:has(td[data-label]) tbody tr{display:block;padding:14px 0 12px;border-bottom:1px solid rgba(163,177,255,.12)}
+  .cmp:has(td[data-label]) tbody tr:last-child{border-bottom:0}
+  .cmp:has(td[data-label]) tbody :is(th,td){display:block;padding-block:0;border-bottom:0}
+  .cmp:has(td[data-label]) tbody th{padding-bottom:8px;font-weight:600}
+  .cmp:has(td[data-label]) td[data-label]{display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);gap:12px;
+    align-items:baseline;padding-block:5px;overflow-wrap:break-word}
+  .cmp:has(td[data-label]) td[data-label]::before{content:attr(data-label);content:attr(data-label) / "";font-size:12.5px;
+    font-weight:600;font-family:var(--f-body);letter-spacing:.01em;color:var(--tx-dim);hyphens:auto}
+}
+/* ---- Article tables (.wrap-tbl, blog / docs / privacy / whitepaper): nocturne.js adds .stack when the grid does not fit
+   its column (most 4-6 column tables on a phone, many 3-column ones in German); a row then becomes a block - the row
+   name, then "column | value" lines - like .cmp above (the script wraps each cell's content in one span, so the grid
+   has two items whatever inline content the cell holds; it also clears the per-page min-width). ---- */
+/* no transitions on the table's own boxes: the reduced-motion rule gives everything a .01 ms one, and the script's
+   remove-.stack-and-measure would then read the stacked padding and keep a table that does not fit */
+.wrap-tbl :is(table,caption,thead,tbody,tr,th,td){transition-property:none}
+.wrap-tbl caption{text-align:start;padding:0 0 12px;caption-side:top}
+/* the scroll box's clip edge 2 px outside the text column: Poppins' "T" overhangs its origin and lost its bar's start */
+.wrap-tbl{padding-inline:2px;margin-inline:-2px}
+.wrap-tbl table.stack,.wrap-tbl table.stack :is(tbody,caption){display:block}
+.wrap-tbl table.stack caption{padding:14px 16px 2px}
+.wrap-tbl table.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap-tbl table.stack tr{display:block;padding:14px 16px 12px;border-bottom:1px solid rgba(163,177,255,.12)}
+.wrap-tbl table.stack tr:last-child{border-bottom:0}
+.wrap-tbl table.stack :is(td,th){display:block;padding:0;border-bottom:0;white-space:normal}
+.wrap-tbl table.stack tr > :first-child{padding-bottom:8px;color:#fff;font-weight:600}
+.wrap-tbl table.stack td[data-label]{display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);gap:12px;
+  align-items:baseline;padding-block:5px;overflow-wrap:break-word}
+.wrap-tbl table.stack td[data-label]::before{content:attr(data-label);content:attr(data-label) / "";font-size:12.5px;
+  font-weight:600;font-family:var(--f-body);letter-spacing:.01em;color:var(--tx-dim);hyphens:auto}
+/* ---- Language switcher: last item of .nav-links. Desktop = a nav link that opens a glass menu
+   (nocturne.js); inside the mobile sheet = a row of language pills. Links work without JS. ---- */
+.nav-links .nav-lang{position:relative;display:flex;align-items:center}
+.nav-lang-btn{display:inline-flex;align-items:center;gap:6px;padding:4px 0;border:0;background:none;cursor:pointer;
+  font:inherit;font-size:15px;font-weight:500;color:rgba(206,212,246,.8);transition:color .25s}
+.nav-lang-btn:hover,.nav-lang.open .nav-lang-btn{color:#fff}
+.nav-lang-btn:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
+.nav-lang-btn svg{flex:none}
+.nav-lang-chev{opacity:.7;transition:transform .3s var(--eo)}
+.nav-lang.open .nav-lang-chev{transform:rotate(180deg)}
+.nav-lang-menu{display:none;position:absolute;top:calc(100% + 14px);inset-inline-end:-12px;z-index:2;min-width:190px;padding:6px;border-radius:16px;
+  background:rgba(16,14,62,.94);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
+  border:1px solid var(--line);box-shadow:0 26px 60px -18px rgba(3,5,28,.85);
+  /* 18 languages are taller than a short window (778 px): cap at the visible height and scroll inside, like the phone sheet */
+  max-height:calc(100vh - 100px);max-height:calc(100dvh - 100px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  opacity:0;transform:translateY(-8px);transition:opacity .16s ease-in,transform .16s ease-in,display .16s allow-discrete}
+.nav-lang.open .nav-lang-menu{display:block;opacity:1;transform:none;animation:sheetIn .22s var(--eo)}
+.nav-links .nav-lang-menu a{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 12px;border-radius:11px;
+  white-space:nowrap;font-size:14.5px;color:#e2e7ff;transition:background .2s,color .2s}
+.nav-links .nav-lang-menu a::after{display:none}
+.nav-links .nav-lang-menu a:hover,.nav-links .nav-lang-menu a:focus-visible{background:rgba(126,142,255,.14);color:#fff;outline:none}
+.nav-links .nav-lang-menu a[aria-current="true"]{color:#fff}
+.nav-lang-ck{width:16px;height:16px;flex:none;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+  visibility:hidden;filter:drop-shadow(0 0 6px rgba(169,186,255,.6))}
+.nav-lang-menu a[aria-current="true"] .nav-lang-ck{visibility:visible}
+/* a narrow desktop keeps every nav link: the switcher shrinks to its globe */
+@media (min-width:901px) and (max-width:1100px){:where(.nav:not(.tight)) .nav-links{gap:22px}:where(.nav:not(.tight)) .nav-lang-btn span{display:none}}
+:where(.nav.tight) .nav-links .nav-lang{display:block;margin-top:6px;padding-top:10px;border-top:1px solid rgba(163,177,255,.12)}
+:where(.nav.tight) .nav-links .nav-lang-btn{display:none}
+:where(.nav.tight) .nav-links .nav-lang-menu{display:flex;flex-wrap:wrap;gap:8px;position:static;min-width:0;padding:2px 4px 4px;
+    background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;animation:none;opacity:1;transform:none;transition:none;
+    max-height:none;overflow:visible}
+:where(.nav.tight) .nav-links .nav-lang-menu a{padding:9px 16px;border-radius:999px;border:1px solid var(--line);font-size:15px;color:#e2e7ff}
+:where(.nav.tight) .nav-links .nav-lang-menu a[aria-current="true"]{background:rgba(126,142,255,.16);border-color:var(--line-hi);color:#fff}
+:where(.nav.tight) .nav-links .nav-lang-menu .nav-lang-ck{display:none}
+/* ---- Second display: a computer with the devices around it as extra screens (index, second-display) ---- */
+.sdk{position:relative;max-width:1000px;margin:52px auto 0}
+.sdk .fit-stage{width:1000px;height:480px}
+.sdk .fit{aspect-ratio:1000/480;max-height:480px} /* the height nocturne.js gives it, before the script runs: no layout shift */
+.sdk-glow{position:absolute;left:50%;top:46%;width:1080px;height:640px;transform:translate(-50%,-50%);pointer-events:none;
+  background:radial-gradient(ellipse,rgba(112,124,255,.2) 0%,rgba(112,124,255,.06) 45%,rgba(112,124,255,0) 70%)}
+/* an extra screen shows the computer's desktop continued — no dock, it stays on the main screen */
+.devx .dscr img.sd-win{inset:auto;left:15%;top:9.1%;width:70%;height:auto;object-fit:contain}
+.sdk-n{position:absolute;z-index:5;left:-14px;top:-14px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  font:700 19px var(--f-head);color:#06302a;background:linear-gradient(180deg,#a8f5e0,#57e6c4);box-shadow:0 0 20px rgba(87,230,196,.55)}
+.sdk-n.pro{color:#15134a;background:linear-gradient(135deg,#8b7fff,#b4a8ff);box-shadow:0 0 22px rgba(130,115,255,.75),inset 0 1px 0 rgba(255,255,255,.35)}
+.sdk-key{margin-top:22px;display:flex;justify-content:center;align-items:center;gap:10px 22px;flex-wrap:wrap;font-size:15px;color:var(--tx-body)}
+.sdk-key span{display:inline-flex;align-items:center;gap:8px}
+.sdk-key i{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font:700 12px var(--f-head);font-style:normal;
+  color:#06302a;background:linear-gradient(180deg,#a8f5e0,#57e6c4)}
+.sdk-key i.pro{color:#15134a;background:linear-gradient(135deg,#8b7fff,#b4a8ff)}
+.sdk-cta{margin-top:34px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+/* ---- Pro value: outcomes, one purchase on every device, three plans, honest Free (partial pro-value) ---- */
+/* Free | Pro - two lists side by side */
+.tiers{max-width:1040px;margin-top:56px;align-items:stretch}
+.tier .plan-desc{min-height:0}
+.tier .plan-price small{font-size:15px;font-weight:600;color:var(--tx-dim);margin-inline-end:2px}
+.tier-stats{list-style:none;margin:20px 0 22px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tier-stats li{padding:12px 10px 11px;border-radius:16px;background:rgba(126,142,255,.08);border:1px solid rgba(163,177,255,.16);text-align:center}
+.tier-stats b{display:block;font-family:var(--f-head);font-size:24px;font-weight:700;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+.tier-stats span{display:block;margin-top:6px;font-size:12px;line-height:1.3;color:var(--tx-dim)}
+.plan-hot .tier-stats li{background:rgba(255,255,255,.07);border-color:rgba(200,212,255,.24)}
+/* under 360 px a third of the card is ~45 px of text: "Computers and devices" ran out of its tile, so the three become rows */
+@media (max-width:359px){.tier-stats{grid-template-columns:minmax(0,1fr);gap:6px}
+  .tier-stats li{display:grid;grid-template-columns:2.2em minmax(0,1fr);align-items:center;column-gap:12px;padding:10px 14px;text-align:start}
+  .tier-stats b{text-align:center}.tier-stats span{margin-top:0}}
+.tier-stats span{overflow-wrap:break-word}  /* large text: a word wider than its tile breaks; hyphens split ordinary words at normal size */
+.tier-lead{margin-top:26px;font-family:var(--f-head);font-weight:600;font-size:17px;color:#fff}
+.tier-lead-pro{color:#a8f5e0}
+.tier .plan-list{margin-top:14px}
+.tier .plan-list li{font-size:15px}
+.tier .plan-list li b{color:#fff;font-weight:600}
+.tier .plan-list li.tg{margin-top:8px}
+.tier .plan-list li.tg:first-child{margin-top:0}
+.tier .plan-list .ck{flex:none;margin-top:2px}
+.tier-foot{margin-top:auto;padding-top:24px;font-size:14.5px;line-height:1.5;color:#dfe6ff;font-weight:500;text-wrap:pretty}
+.plan-hot .tier-foot{color:#a8f5e0}
+.tier-dev{margin-top:auto;padding:22px 0 0;border-top:1px solid rgba(200,212,255,.2)}
+.tier .plan-list{margin-bottom:26px}
+.tier .tier-dev-h{font-family:var(--f-head);font-weight:600;font-size:16px;color:#fff}
+.tier-dev .pv-chips{margin:12px 0 0;justify-content:flex-start;gap:7px}
+.tier-dev .pv-chips li{padding:6px 11px;font-size:13px}
+.tier-dev p{margin-top:12px;font-size:13.5px;line-height:1.5;color:var(--tx-dim)}
+.tier-foot-pro{margin-top:0;padding-top:18px}
+/* home: the quick Free | Pro cards, each a link to /pricing */
+a.plan{color:inherit;text-decoration:none}
+.qp{max-width:900px}
+.qp .plan-list{margin-bottom:22px}
+.qp-more{margin-top:auto;font-size:14.5px;font-weight:600;color:var(--accent)}
+.plan-hot .qp-more{color:#a8f5e0}
+a.plan:hover .qp-more{color:#fff}
+.qp-cta{margin-top:30px;display:flex;justify-content:center}
+.pv{max-width:1160px;margin:0 auto}
+.pv-eyebrow{margin:44px auto 0;text-align:center;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.pv-eyebrow:first-child{margin-top:8px}
+.pv-grid{margin-top:20px}
+.pv-grid .card{display:flex;flex-direction:column}
+.card .pv-pro{margin-top:auto;padding-top:16px;border-top:1px solid rgba(163,177,255,.16);display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.5;color:var(--tx-body)}
+.pv-grid .card p:not(.pv-pro){margin-bottom:18px}
+.pv-pro .tag{flex:none;margin-top:1px}
+.pv-dev{margin:18px auto 0;padding:32px 28px 30px;border-radius:28px;text-align:center;border:1.5px solid rgba(200,212,255,.42);
+  background:linear-gradient(180deg,rgba(56,50,150,.7),rgba(26,24,92,.7));box-shadow:0 0 0 1px rgba(169,186,255,.14),0 34px 90px -40px rgba(110,130,255,.8),inset 0 1px 0 rgba(255,255,255,.12)}
+.pv-dev h3{font-family:var(--f-head);font-weight:700;font-size:clamp(22px,3.2vw,30px);letter-spacing:-.01em;color:#fff;text-wrap:balance}
+.pv-dev p{margin:16px auto 0;max-width:640px;font-size:15px;line-height:1.55;color:var(--tx-body);text-wrap:pretty}
+.pv-chips{list-style:none;margin:20px auto 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.pv-chips li{padding:9px 16px;border-radius:999px;font-size:15px;font-weight:600;color:#fff;background:var(--glass-hi);border:1px solid var(--line-md);white-space:nowrap}
+.plans-3{max-width:1060px;margin-top:34px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.plans-3 .plan{padding:28px 26px 26px}
+.plans-3 .plan-price b{font-size:42px}
+.plan-eq{margin-top:6px;font-size:14.5px;font-weight:600;color:#a8f5e0}
+.plans-3 .plan-hot{margin-top:-8px;margin-bottom:-8px;padding-top:36px;padding-bottom:34px}
+.pv-foot{max-width:760px;margin:22px auto 0;text-align:center;font-size:13px;line-height:1.55;color:var(--tx-faint);text-wrap:pretty}
+.pv-free{margin:30px auto 0;padding:28px 30px;border-radius:24px;background:var(--glass);border:1.5px solid var(--line);display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.pv-free-t{flex:1 1 440px;min-width:0}
+.pv-free h3{font-family:var(--f-head);font-weight:600;font-size:21px;color:#fff}
+.pv-free p{margin-top:10px;font-size:15px;line-height:1.55;color:var(--tx-body);text-wrap:pretty}
+.pv-free .pv-link{display:inline-block;margin-top:12px;font-size:14.5px;font-weight:600;color:var(--accent)}
+.pv-free .pv-link:hover{color:#fff}
+.pv-free .btn{flex:0 0 auto}
+@media (max-width:899px){
+  .plans-3{grid-template-columns:1fr;max-width:460px}
+  .plans-3 .plan-hot{order:-1;margin:12px 0 0}
+}
+@media (max-width:640px){
+  .pv-dev{padding:26px 18px}
+  .pv-free{padding:24px 20px}
+  .pv-free .btn{width:100%}
+  .pv-chips li{padding:8px 13px;font-size:14px}
+}
+
+/* ---- Video facade: thumbnail + play button; the YouTube iframe loads on click ---- */
+.sec.vid{padding-top:56px}
+.vid-box{position:relative;max-width:960px;margin:0 auto;aspect-ratio:16/9;border-radius:24px;overflow:hidden;background:rgba(23,21,83,.72);border:1.5px solid var(--line);box-shadow:0 30px 80px -30px rgba(96,110,255,.5)}
+.vid-play{all:unset;box-sizing:border-box;position:absolute;inset:0;cursor:pointer;display:block}
+.vid-play img,.vid-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.vid-btn{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;display:grid;place-items:center;color:#fff;padding-left:4px;background:rgba(23,21,83,.72);border:1.5px solid var(--line-hi);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .2s,background .2s}
+.vid-play:hover .vid-btn{transform:scale(1.08);background:rgba(126,142,255,.4)}
+.vid-play:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;border-radius:24px}
+@media (max-width:600px){.sec.vid{padding:40px 16px 0}.sec .sec.vid{padding-inline-start:0;padding-inline-end:0}.vid-box{border-radius:16px}.vid-btn{width:60px;height:60px;margin:-30px 0 0 -30px}}
