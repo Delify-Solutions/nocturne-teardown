@@ -44,6 +44,8 @@ Everything in this repository is one of three things. This file says which.
 | Updates use Sparkle with EdDSA | `SUFeedURL`, `SUPublicEDKey` in the Host Info.plist |
 | macOS Host requires Apple silicon and macOS 15 | `LSMinimumSystemVersion 15.0`, `hardwareRequirements arm64` in the appcast |
 | relayd's rate limits | security whitepaper: 10 WS connects/min/IP, 100 msgs/sec/conn, 5 rooms/min/device |
+| The macOS builds use the hardened runtime | `codesign -dv` reports `flags=0x10000(runtime)` |
+| The hardened runtime blocks debugger attach in practice | `frida.get_local_device().attach(pid)` on both the running Host and Client returns `PermissionDeniedError: unable to access process` from the same user account that owns the process |
 
 ## INFERRED
 
@@ -92,6 +94,23 @@ They are recorded as-is and flagged.
 returns more than most products expose: connection counts, room counts,
 subscriber counts, Go runtime internals. This is unusually generous and made
 the backend analysis possible without any probing beyond a GET.
+
+**On hardened runtime, measured.** The whitepaper claims hardened runtime
+"prevents code injection, library hijacking, and debugging in production
+builds". That is testable and it holds: attaching Frida to the running `Remio`
+and `Remio Host` processes on the machine that owns them is refused outright.
+
+```
+frida.get_local_device().attach(92259)   # Remio
+→ PermissionDeniedError: unable to access process with pid 92259
+                                          from the current user account
+```
+
+This is why the capture routes in `docs/16` §5 are ordered the way they are:
+local attach is closed, so the options are a TLS key log, a Frida-enabled
+re-signed copy, or a licensed Android build. Recording a negative result is as
+useful as a positive one — it tells the next person not to spend an evening on
+`sudo frida`.
 
 **On the string catalogue.** 4 890 keys is not a byproduct — it is the
 specification. `client.stream.*` at 797 keys says the session screen is where
