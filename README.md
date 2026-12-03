@@ -170,7 +170,7 @@ Play-installed build on a real device.
 |---|---|---|
 | Exact `MessageType` discriminants | union indices are emitted, not stored as data | capture one frame, read the type byte |
 | FlatBuffer field offsets | schema is not embedded in the binary | encode a frame per hypothesis, watch the verifier |
-| 134 of 164 `Native` constants | they are runtime ops or load statics, not immediates | Frida on a licensed install, or resolve the statics statically |
+| 133 of 164 `Native` constants | they are runtime ops or load statics, not immediates | Frida on a licensed install, or resolve the statics statically |
 | Windows host binary | Inno Setup 6.7 container, unsupported by innoextract | install in a Windows VM |
 | iOS `.ipa` | App Store only; `ipatool` needs an Apple ID | sign in and download |
 

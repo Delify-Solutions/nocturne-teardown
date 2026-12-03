@@ -80,8 +80,8 @@ Everything in this repository is one of three things. This file says which.
 **On reading constants statically.** `com.remio.stream.Native` exposes 164
 static natives. 51 take no arguments; of those, 30 resolve to a single
 `mov w0, #imm; ret` stub. The remaining 21 either load a static (string
-accessors) or call into the engine (runtime state). `tools/decode_native_tunables.py`
-walks the first group.
+accessors) or call into the engine (runtime state). `tools/decode_native_tunables.py` walks the first group and resolves 31 of
+them (the rest call into the engine or load statics).
 
 Two of the recovered values — `powerWakeWaitMs = 54464` and
 `viewSessionRetryAfterMs = 37856` — are suspiciously composite. They may be
